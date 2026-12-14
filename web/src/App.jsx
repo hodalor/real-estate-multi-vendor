@@ -21,6 +21,7 @@ import SellerBoosts from './pages/seller/SellerBoosts';
 import SellerProfile from './pages/seller/SellerProfile';
 import MapBrowse from './pages/MapBrowse';
 import Compare from './pages/Compare';
+import Inbox from './pages/Inbox';
 import { useAuth } from './context/AuthContext';
 import { useSettings } from './context/SettingsContext';
 
@@ -98,6 +99,8 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/inbox/:id" element={<RequireAuth><Inbox /></RequireAuth>} />
+          <Route path="/inbox" element={<RequireAuth><Inbox /></RequireAuth>} />
           <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
           <Route path="/wishlist" element={<RequireAuth><Wishlist /></RequireAuth>} />
           <Route path="/faq" element={<FaqPage />} />

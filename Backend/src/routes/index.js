@@ -20,6 +20,7 @@ import * as returns from '../controllers/returnController.js';
 import * as inquiries from '../controllers/inquiryController.js';
 import * as reports from '../controllers/reportController.js';
 import * as savedSearches from '../controllers/savedSearchController.js';
+import * as chats from '../controllers/chatController.js';
 import * as cron from '../controllers/cronController.js';
 import { uploadImages, uploadMiddleware } from '../controllers/uploadController.js';
 import { env } from '../config/env.js';
@@ -41,6 +42,7 @@ router.get('/health', (_req, res) =>
     fcm: Boolean(env.fcmServerKey),
     cron: Boolean(env.cronSecret),
     sentry: Boolean(env.sentryDsn),
+    chat: true,
   })
 );
 
@@ -113,6 +115,13 @@ router.post('/reports', protect, reports.createReport);
 router.get('/saved-searches', protect, savedSearches.listSavedSearches);
 router.post('/saved-searches', protect, savedSearches.createSavedSearch);
 router.delete('/saved-searches/:id', protect, savedSearches.deleteSavedSearch);
+router.post('/chats', protect, chats.createOrOpen);
+router.get('/chats', protect, chats.myConversations);
+router.get('/chats/unread', protect, chats.getUnread);
+router.get('/chats/:id', protect, chats.getConversation);
+router.get('/chats/:id/messages', protect, chats.listChatMessages);
+router.post('/chats/:id/messages', protect, chats.sendChatMessage);
+router.post('/chats/:id/read', protect, chats.readChat);
 router.get('/wishlist', protect, wishlist.listWishlist);
 router.post('/wishlist/:productId', protect, wishlist.addWishlist);
 router.delete('/wishlist/:productId', protect, wishlist.removeWishlist);

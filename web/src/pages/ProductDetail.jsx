@@ -395,6 +395,24 @@ export default function ProductDetail() {
                 WhatsApp
               </a>
             )}
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={async () => {
+                if (!user) {
+                  navigate('/login', { state: { from: listingPath(slug) } });
+                  return;
+                }
+                try {
+                  const d = await api('/chats', { method: 'POST', body: { product: product._id } });
+                  navigate(`/inbox/${d.conversation._id}`);
+                } catch (err) {
+                  alert(err.message);
+                }
+              }}
+            >
+              <MessageCircle size={18} /> Message
+            </button>
             <a href="#inquire" className="btn btn-outline">
               <MessageCircle size={18} /> Book viewing
             </a>

@@ -240,4 +240,20 @@ class Api {
 
   Future<Map<String, dynamic>> reportListing({required String productId, required String reason, String? details}) =>
       _request('POST', '/reports', body: {'product': productId, 'reason': reason, 'details': details});
+
+  Future<Map<String, dynamic>> startChat(String productId) =>
+      _request('POST', '/chats', body: {'product': productId});
+
+  Future<List<Map<String, dynamic>>> myChats() async {
+    final d = await _request('GET', '/chats');
+    return List<Map<String, dynamic>>.from(d['conversations'] as List? ?? []);
+  }
+
+  Future<List<Map<String, dynamic>>> chatMessages(String id) async {
+    final d = await _request('GET', '/chats/$id/messages', query: {'limit': 80});
+    return List<Map<String, dynamic>>.from(d['messages'] as List? ?? []);
+  }
+
+  Future<Map<String, dynamic>> sendChat(String id, String body) =>
+      _request('POST', '/chats/$id/messages', body: {'body': body});
 }

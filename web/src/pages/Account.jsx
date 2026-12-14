@@ -72,6 +72,9 @@ export default function Account() {
         <div className="avatar">{user.name[0]}</div>
         <strong>{user.name}</strong>
         <span className="muted small">{user.email}</span>
+        <Link to="/inbox" className="btn btn-outline btn-sm btn-block">
+          Messages
+        </Link>
         {isLister && (
           <Link to="/seller" className="btn btn-primary btn-sm btn-block">
             <Home size={15} /> Lister hub

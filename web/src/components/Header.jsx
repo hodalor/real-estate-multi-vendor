@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Search, Heart, User, Menu, X, Truck, ShieldCheck, Phone, LogOut, Package, Gift, Tag, Clock, Sparkles, MapPin, Home,
+  MessageCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useChat } from '../context/ChatContext';
 import { useCompare } from '../context/CompareContext';
 import { useSettings } from '../context/SettingsContext';
 import { useCategories } from '../lib/useCategories';
@@ -24,6 +26,7 @@ export default function Header() {
   const { user, logout } = useAuth();
   const { settings, logo } = useSettings();
   const compare = useCompare();
+  const { unread } = useChat();
   const categories = useCategories();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -98,6 +101,15 @@ export default function Header() {
             {(user?.role === 'vendor' || user?.vendorProfile?.status === 'approved') && (
               <Link to="/seller" className="header-link hide-sm">Lister hub</Link>
             )}
+            {user && (
+              <Link to="/inbox" className="header-link cart-link" title="Messages">
+                <span className="cart-icon">
+                  <MessageCircle size={20} />
+                  {unread > 0 && <span className="badge">{unread > 9 ? '9+' : unread}</span>}
+                </span>
+                <span className="hide-sm">Messages</span>
+              </Link>
+            )}
             {user ? (
               <div className="dropdown">
                 <button className="header-link">
@@ -105,6 +117,7 @@ export default function Header() {
                   <span className="hide-sm">Hi, {user.name.split(' ')[0]}</span>
                 </button>
                 <div className="dropdown-menu">
+                  <Link to="/inbox"><MessageCircle size={16} /> Messages</Link>
                   <Link to="/account"><Package size={16} /> My viewings</Link>
                   {(user.role === 'vendor' || user.vendorProfile?.status === 'approved') && (
                     <Link to="/seller"><Home size={16} /> Lister hub</Link>

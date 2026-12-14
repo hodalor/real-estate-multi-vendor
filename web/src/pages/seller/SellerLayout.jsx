@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Package, CalendarCheck, Rocket, Store } from 'lucide-react';
+import { LayoutDashboard, Package, CalendarCheck, Rocket, Store, MessageCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 
@@ -8,6 +8,7 @@ const NAV = [
   { to: '/seller', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/seller/products', label: 'Listings', icon: Package },
   { to: '/seller/viewings', label: 'Viewings', icon: CalendarCheck },
+  { to: '/inbox', label: 'Messages', icon: MessageCircle },
   { to: '/seller/boosts', label: 'Boosts', icon: Rocket },
   { to: '/seller/profile', label: 'Profile', icon: Store },
 ];
