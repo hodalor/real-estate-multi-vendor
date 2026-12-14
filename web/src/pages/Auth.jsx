@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Truck, BadgeCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { localGhanaDigits, toE164Ghana } from '../lib/phone';
@@ -13,21 +12,11 @@ import {
   teardownFirebasePhone,
 } from '../lib/firebase';
 
-function AuthShell({ title, subtitle, children }) {
+function AuthShell({ title, children }) {
   return (
     <div className="container auth">
-      <div className="auth-art">
-        <img src="/logo.png" alt="NovaHomes" />
-        <h2>Find homes with NovaHomes</h2>
-        <ul>
-          <li><ShieldCheck size={18} /> Moderated listings from owners & agencies</li>
-          <li><Truck size={18} /> Inquire and schedule viewings</li>
-          <li><BadgeCheck size={18} /> Save favourites across devices</li>
-        </ul>
-      </div>
-      <div className="auth-card card">
+      <div className="auth-card">
         <h1>{title}</h1>
-        <p className="muted">{subtitle}</p>
         {children}
       </div>
     </div>
@@ -106,7 +95,7 @@ export function Login() {
   };
 
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to continue to your account.">
+    <AuthShell title="Welcome back">
       <form onSubmit={submit} className="stack">
         <label className="field">
           <span>Email</span>
@@ -153,7 +142,7 @@ export function ForgotPassword() {
   };
 
   return (
-    <AuthShell title="Forgot password" subtitle="We’ll email you a reset link if the account exists.">
+    <AuthShell title="Forgot password">
       <form onSubmit={submit} className="stack">
         <label className="field">
           <span>Email</span>
@@ -194,7 +183,7 @@ export function ResetPassword() {
   };
 
   return (
-    <AuthShell title="Choose a new password" subtitle="Enter a new password for your account.">
+    <AuthShell title="Choose a new password">
       <form onSubmit={submit} className="stack">
         <label className="field">
           <span>New password</span>
@@ -231,7 +220,7 @@ export function VerifyEmail() {
   }, [token]);
 
   return (
-    <AuthShell title="Email verification" subtitle="Confirming your address.">
+    <AuthShell title="Email verification">
       {error && <div className="alert">{error}</div>}
       {msg && <div className="alert success">{msg}</div>}
       <p className="auth-switch"><Link to="/login">Continue to sign in</Link></p>
@@ -433,16 +422,8 @@ export function Register() {
     }
   };
 
-  const subtitle = step === 1
-    ? (channel === 'phone'
-      ? 'We’ll send a code to your phone first. You add your name and password next.'
-      : 'We’ll send a code to your email first. You add your name and password next.')
-    : method === 'google'
-      ? 'Google verified your email. Finish your profile.'
-      : 'Verified. Add the rest of your details.';
-
   return (
-    <AuthShell title="Create your account" subtitle={subtitle}>
+    <AuthShell title={step === 2 ? 'Your details' : 'Create your account'}>
       <div className="auth-steps" aria-hidden>
         <span className={`auth-step ${step === 1 ? 'on' : 'done'}`}>1 · Verify</span>
         <span className={`auth-step ${step === 2 ? 'on' : ''}`}>2 · Account</span>
@@ -491,9 +472,6 @@ export function Register() {
 
       {step === 1 && otpSent && (
         <form onSubmit={confirmCode} className="stack">
-          <p className="muted" style={{ margin: 0 }}>
-            Enter the 6-digit code sent to <strong>{channel === 'phone' ? `+233 ${identifier}` : identifier}</strong>
-          </p>
           <label className="field">
             <span>Verification code</span>
             <input
@@ -546,7 +524,7 @@ export function Register() {
           )}
           {method !== 'phone' && (
             <label className="field">
-              <span>Phone number <em>(optional)</em></span>
+              <span>Phone number</span>
               <div className="phone-split">
                 <span className="phone-prefix">+233</span>
                 <input
@@ -561,7 +539,7 @@ export function Register() {
             </label>
           )}
           <label className="field">
-            <span>{method === 'google' ? 'Password' : 'Password'} {method === 'google' && <em>(optional — for email sign-in later)</em>}</span>
+            <span>Password</span>
             <input
               type="password"
               required={method !== 'google'}
