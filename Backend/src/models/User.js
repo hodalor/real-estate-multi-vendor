@@ -22,8 +22,9 @@ const STAFF_ROLE_IDS = ['super_admin', 'operations', 'catalog', 'vendor_ops', 'f
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    email: { type: String, unique: true, sparse: true, lowercase: true, trim: true },
     phone: { type: String, trim: true },
+    accountType: { type: String, enum: ['seeker', 'lister'], default: 'seeker' },
     phoneVerified: { type: Boolean, default: false },
     firebaseUid: { type: String, trim: true, unique: true, sparse: true },
     authProviders: { type: [{ type: String, enum: ['password', 'phone', 'google', 'email'] }], default: ['password'] },
@@ -60,7 +61,11 @@ userSchema.index(
 
 userSchema.pre('validate', function () {
   if (!this.phone) this.phone = undefined;
+  if (!this.email) this.email = undefined;
   if (!this.firebaseUid) this.firebaseUid = undefined;
+  if (!this.email && !this.phone) {
+    this.invalidate('email', 'Email or phone is required');
+  }
 });
 
 userSchema.pre('save', async function () {

@@ -130,9 +130,10 @@ export default function Sell() {
   return (
     <div className="container sell-page">
       <header className="sell-hero">
-        <h1>List on NovaHomes</h1>
+        <h1>Become a lister</h1>
         <p className="muted">
-          Home owners and agencies apply once. We review every application before you can publish listings.
+          Your account is a home seeker account. To publish listings as an owner or agency, apply here.
+          We review every application before listing access is granted.
         </p>
       </header>
 

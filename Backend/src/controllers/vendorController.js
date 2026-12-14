@@ -40,7 +40,8 @@ export async function applyVendor(req, res) {
     kycStatus: hasDocs ? 'pending' : 'not_submitted',
   });
   req.user.vendorProfile = vendor._id;
-  // Keep role as customer until approved; role flips on approval
+  req.user.role = 'customer';
+  req.user.accountType = 'seeker';
   await req.user.save();
   res.status(201).json({
     vendor,
@@ -498,7 +499,11 @@ export async function adminReviewVendor(req, res) {
         vendor.badgeUpdatedAt = new Date();
         vendor.badgeNote = 'KYC verified';
       }
-      await User.findByIdAndUpdate(vendor.user, { role: 'vendor', vendorProfile: vendor._id });
+      await User.findByIdAndUpdate(vendor.user, {
+        role: 'vendor',
+        accountType: 'lister',
+        vendorProfile: vendor._id,
+      });
     }
     if (status === 'rejected') {
       vendor.rejectionReason = rejectionReason || 'Application rejected';

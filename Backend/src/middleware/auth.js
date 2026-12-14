@@ -79,7 +79,11 @@ export async function loadVendor(req, _res, next) {
   if (req.vendor.status === 'suspended') throw ApiError.forbidden('Your listing account is suspended');
   if (req.vendor.status === 'approved' && req.user.role !== 'vendor' && req.user.role !== 'admin') {
     // Heal stale role after admin approval so JWT sessions keep working
-    await User.findByIdAndUpdate(req.user._id, { role: 'vendor', vendorProfile: req.vendor._id });
+    await User.findByIdAndUpdate(req.user._id, {
+      role: 'vendor',
+      accountType: 'lister',
+      vendorProfile: req.vendor._id,
+    });
     req.user.role = 'vendor';
   }
   if (req.vendor.status !== 'approved' && req.user.role !== 'admin') {

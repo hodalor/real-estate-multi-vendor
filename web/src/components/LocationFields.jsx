@@ -22,7 +22,7 @@ export default function LocationFields({
   const set = (patch) => onChange({ region, city, suburb, ...patch });
 
   return (
-    <div className="form-row location-fields">
+    <div className="location-fields">
       <label>
         {labels.region || 'Region'}
         <select

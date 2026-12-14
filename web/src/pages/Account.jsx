@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatPrice, FALLBACK_IMG, listingTypeLabel } from '../lib/format';
 import { listingPath, listingsPath } from '../lib/paths';
+import { isApprovedLister, isPendingLister } from '../lib/lister';
 
 const STATUS_LABELS = {
   pending: 'Awaiting lister',
@@ -64,7 +65,8 @@ export default function Account() {
     }
   };
 
-  const isLister = user?.role === 'vendor' || user?.vendorProfile?.status === 'approved';
+  const isLister = isApprovedLister(user);
+  const pendingLister = isPendingLister(user);
 
   return (
     <div className="container account">
@@ -80,9 +82,14 @@ export default function Account() {
             <Home size={15} /> Lister hub
           </Link>
         )}
-        {!isLister && (
+        {pendingLister && (
           <Link to="/sell" className="btn btn-outline btn-sm btn-block">
-            <Home size={15} /> List a property
+            <Home size={15} /> Listing application pending
+          </Link>
+        )}
+        {!isLister && !pendingLister && (
+          <Link to="/sell" className="btn btn-outline btn-sm btn-block">
+            <Home size={15} /> Become a lister
           </Link>
         )}
         <button className="btn btn-outline btn-sm btn-block" onClick={logout}>

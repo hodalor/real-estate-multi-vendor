@@ -9,6 +9,7 @@ import { useChat } from '../context/ChatContext';
 import { useCompare } from '../context/CompareContext';
 import { useSettings } from '../context/SettingsContext';
 import { useCategories } from '../lib/useCategories';
+import { isApprovedLister } from '../lib/lister';
 import CategoryIcon from './CategoryIcon';
 
 const ICONS = {
@@ -97,9 +98,10 @@ export default function Header() {
             <Link to="/compare" className="header-link hide-sm">
               Compare{compare.count ? ` (${compare.count})` : ''}
             </Link>
-            <Link to="/sell" className="header-link sell-link">List property</Link>
-            {(user?.role === 'vendor' || user?.vendorProfile?.status === 'approved') && (
-              <Link to="/seller" className="header-link hide-sm">Lister hub</Link>
+            {isApprovedLister(user) ? (
+              <Link to="/seller" className="header-link sell-link">Lister hub</Link>
+            ) : (
+              <Link to="/sell" className="header-link sell-link">{user ? 'Become a lister' : 'List property'}</Link>
             )}
             {user && (
               <Link to="/inbox" className="header-link cart-link" title="Messages">
@@ -119,10 +121,11 @@ export default function Header() {
                 <div className="dropdown-menu">
                   <Link to="/inbox"><MessageCircle size={16} /> Messages</Link>
                   <Link to="/account"><Package size={16} /> My viewings</Link>
-                  {(user.role === 'vendor' || user.vendorProfile?.status === 'approved') && (
+                  {isApprovedLister(user) ? (
                     <Link to="/seller"><Home size={16} /> Lister hub</Link>
+                  ) : (
+                    <Link to="/sell"><Home size={16} /> Become a lister</Link>
                   )}
-                  <Link to="/sell"><Home size={16} /> List on NovaHomes</Link>
                   <button onClick={logout}><LogOut size={16} /> Sign out</button>
                 </div>
               </div>
@@ -167,9 +170,13 @@ export default function Header() {
           <Link to="/map" className="drawer-link" onClick={() => setMenuOpen(false)}>
             Map
           </Link>
-          <Link to="/sell" className="drawer-link" onClick={() => setMenuOpen(false)}>
-            List property
-          </Link>
+          {isApprovedLister(user) ? (
+            <Link to="/seller" className="drawer-link" onClick={() => setMenuOpen(false)}>Lister hub</Link>
+          ) : (
+            <Link to="/sell" className="drawer-link" onClick={() => setMenuOpen(false)}>
+              {user ? 'Become a lister' : 'List property'}
+            </Link>
+          )}
         </aside>
       </div>
     </>

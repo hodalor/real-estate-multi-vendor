@@ -3,6 +3,7 @@ import { NavLink, Navigate, Outlet } from 'react-router-dom';
 import { LayoutDashboard, Package, CalendarCheck, Rocket, Store, MessageCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
+import { isApprovedLister } from '../../lib/lister';
 
 const NAV = [
   { to: '/seller', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -13,11 +14,8 @@ const NAV = [
   { to: '/seller/profile', label: 'Profile', icon: Store },
 ];
 
-function isApprovedLister(user, vendor) {
-  if (user?.role === 'vendor') return true;
-  if (user?.vendorProfile?.status === 'approved') return true;
-  if (vendor?.status === 'approved') return true;
-  return false;
+function hubAllowed(user, vendor) {
+  return isApprovedLister(user) || vendor?.status === 'approved';
 }
 
 export default function SellerLayout() {
@@ -47,7 +45,7 @@ export default function SellerLayout() {
 
   if (!ready || checking) return <div className="page-loader" />;
   if (!user) return <Navigate to="/login" replace state={{ from: '/seller' }} />;
-  if (!isApprovedLister(user, vendor)) {
+  if (!hubAllowed(user, vendor)) {
     return <Navigate to="/sell" replace />;
   }
 

@@ -23,10 +23,16 @@ function AuthShell({ title, children }) {
   );
 }
 
-function useRedirect() {
+function useRedirect({ asSeeker = false } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
-  return () => navigate(location.state?.from || '/', { replace: true });
+  return () => {
+    if (asSeeker) {
+      navigate('/listings', { replace: true });
+      return;
+    }
+    navigate(location.state?.from || '/', { replace: true });
+  };
 }
 
 function GoogleMark() {
@@ -98,8 +104,8 @@ export function Login() {
     <AuthShell title="Welcome back">
       <form onSubmit={submit} className="stack">
         <label className="field">
-          <span>Email</span>
-          <input type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <span>Email or phone</span>
+          <input type="text" required autoComplete="username" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         </label>
         <label className="field">
           <span>Password</span>
@@ -230,7 +236,7 @@ export function VerifyEmail() {
 
 export function Register() {
   const { register, loginWithFirebase } = useAuth();
-  const redirect = useRedirect();
+  const redirect = useRedirect({ asSeeker: true });
   const location = useLocation();
   const [step, setStep] = useState(1);
   const [channel, setChannel] = useState('phone');
@@ -509,35 +515,6 @@ export function Register() {
             <span>Full name</span>
             <input required autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </label>
-          {method !== 'email' && (
-            <label className="field">
-              <span>Email</span>
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                readOnly={method === 'google'}
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
-            </label>
-          )}
-          {method !== 'phone' && (
-            <label className="field">
-              <span>Phone number</span>
-              <div className="phone-split">
-                <span className="phone-prefix">+233</span>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  autoComplete="tel"
-                  placeholder="24 000 0000"
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: localGhanaDigits(e.target.value) })}
-                />
-              </div>
-            </label>
-          )}
           <label className="field">
             <span>Password</span>
             <input

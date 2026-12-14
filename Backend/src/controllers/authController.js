@@ -137,7 +137,7 @@ export async function register(req, res) {
 
   if (method === 'phone' && !phoneVerified) throw ApiError.badRequest('Verify your phone number first');
   if (method === 'email' && !emailVerified) throw ApiError.badRequest('Verify your email first');
-  if (!resolvedEmail) throw ApiError.badRequest('Email is required');
+  if (!resolvedEmail && !resolvedPhone) throw ApiError.badRequest('Verify a phone number or email first');
   if (resolvedPhone && !isGhanaMobile(resolvedPhone) && method !== 'google') {
     throw ApiError.badRequest('Enter a valid Ghana phone number');
   }
@@ -152,17 +152,19 @@ export async function register(req, res) {
 
   const user = await User.create({
     name,
-    email: resolvedEmail,
+    email: resolvedEmail || undefined,
     password,
     phone: resolvedPhone || undefined,
     role: 'customer',
+    accountType: 'seeker',
     emailVerified,
     phoneVerified,
     firebaseUid,
     authProviders: uniqueProviders(providers),
+    vendorProfile: null,
   });
 
-  if (!emailVerified) {
+  if (resolvedEmail && !emailVerified) {
     const verifyRaw = user.createEmailVerifyToken();
     await user.save();
     await notify.emailVerification(user, `${env.webUrl}/verify-email?token=${verifyRaw}`).catch(() => {});
@@ -171,13 +173,17 @@ export async function register(req, res) {
   res.status(201).json({
     user,
     token: signToken(user),
-    message: emailVerified ? 'Account created.' : 'Account created. Check your email to verify.',
+    message: 'Home seeker account created.',
   });
 }
 
-async function authenticate(email, password) {
-  if (!email || !password) throw ApiError.badRequest('Email and password are required');
-  const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+async function authenticate(identifier, password) {
+  if (!identifier || !password) throw ApiError.badRequest('Email or phone and password are required');
+  const raw = String(identifier).trim();
+  const phone = toE164Ghana(raw);
+  const user = raw.includes('@')
+    ? await User.findOne({ email: raw.toLowerCase() }).select('+password')
+    : await User.findOne(phone ? { phone } : { email: raw.toLowerCase() }).select('+password');
   if (!user || !(await user.comparePassword(password))) throw ApiError.unauthorized('Invalid email or password');
   if (!user.isActive) throw ApiError.forbidden('This account has been disabled');
   user.lastLoginAt = new Date();
@@ -186,12 +192,12 @@ async function authenticate(email, password) {
 }
 
 export async function login(req, res) {
-  const user = await authenticate(req.body.email, req.body.password);
+  const user = await authenticate(req.body.email || req.body.identifier, req.body.password);
   res.json({ user, token: signToken(user) });
 }
 
 export async function adminLogin(req, res) {
-  const user = await authenticate(req.body.email, req.body.password);
+  const user = await authenticate(req.body.email || req.body.identifier, req.body.password);
   if (user.role !== 'admin') throw ApiError.forbidden('Admin access required');
   if (!user.staffRole) {
     user.staffRole = 'super_admin';
