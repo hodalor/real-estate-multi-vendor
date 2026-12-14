@@ -33,9 +33,11 @@ export async function sendOtp(req, res) {
   const email = normalizeEmail(req.body.email);
   const phone = toE164Ghana(req.body.phone);
   if (channel === 'email') {
+    if (!email) throw ApiError.badRequest('Email is required');
     const exists = await User.findOne({ email });
     if (exists) throw new ApiError(409, 'An account with this email already exists. Sign in instead.');
   } else {
+    if (!isGhanaMobile(phone)) throw ApiError.badRequest('Enter a valid Ghana phone number');
     const exists = await User.findOne({ phone });
     if (exists) throw new ApiError(409, 'An account with this phone already exists. Sign in instead.');
   }
@@ -115,9 +117,6 @@ export async function register(req, res) {
       resolvedEmail = fb.email;
       emailVerified = fb.emailVerified;
       providers.push('google');
-      if (fb.name && name === fb.name) {
-        /* keep submitted name */
-      }
     } else if (method === 'phone' && !fb.phoneNumber) {
       throw ApiError.badRequest('Phone verification failed. Request a new code.');
     }
