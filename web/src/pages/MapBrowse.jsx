@@ -5,6 +5,10 @@ import { api } from '../lib/api';
 import { formatPrice, listingTypeLabel, FALLBACK_IMG } from '../lib/format';
 import { listingPath, listingsPath } from '../lib/paths';
 import LocationFields from '../components/LocationFields';
+import { coordsForLocation } from '../lib/ghanaLocations';
+
+const GHANA_BOUNDS = [[4.5, -3.35], [11.25, 1.25]];
+const GHANA_CENTER = [7.95, -1.02];
 
 function loadLeaflet() {
   if (window.L) return Promise.resolve(window.L);
@@ -37,8 +41,17 @@ export default function MapBrowse() {
   const mapRef = useRef(null);
 
   useEffect(() => {
+    setLoc({
+      region: params.get('region') || '',
+      city: params.get('city') || '',
+      suburb: params.get('suburb') || '',
+    });
+  }, [params]);
+
+  useEffect(() => {
     api('/products/map', {
       params: {
+        q: params.get('q') || undefined,
         listingType: params.get('listingType') || undefined,
         region: params.get('region') || undefined,
         city: params.get('city') || undefined,
@@ -55,29 +68,41 @@ export default function MapBrowse() {
     loadLeaflet().then((L) => {
       if (cancelled || !mapEl.current) return;
       if (!mapRef.current) {
-        mapRef.current = L.map(mapEl.current).setView([7.9465, -1.0232], 7);
+        mapRef.current = L.map(mapEl.current, {
+          maxBounds: GHANA_BOUNDS,
+          maxBoundsViscosity: 0.8,
+        }).setView(GHANA_CENTER, 7);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '&copy; OpenStreetMap',
         }).addTo(mapRef.current);
       }
       const map = mapRef.current;
+      map.invalidateSize();
       map.eachLayer((layer) => {
         if (layer instanceof L.Marker) map.removeLayer(layer);
       });
       const bounds = [];
       pins.forEach((p) => {
-        const lat = Number(p.location?.lat);
-        const lng = Number(p.location?.lng);
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        let lat = Number(p.location?.lat);
+        let lng = Number(p.location?.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+          const c = coordsForLocation(p.location || {});
+          lat = c.lat;
+          lng = c.lng;
+        }
         bounds.push([lat, lng]);
         const marker = L.marker([lat, lng]).addTo(map);
         marker.on('click', () => setActive(p));
         marker.bindTooltip(p.name);
       });
-      if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+      if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
+      else {
+        const focus = coordsForLocation(loc);
+        map.setView([focus.lat, focus.lng], loc.city ? 11 : loc.region ? 8 : 7);
+      }
     }).catch(() => {});
     return () => { cancelled = true; };
-  }, [pins]);
+  }, [pins, loc]);
 
   const applyLoc = (e) => {
     e.preventDefault();
@@ -86,11 +111,13 @@ export default function MapBrowse() {
     setParams(next);
   };
 
+  const listHref = `${listingsPath}${params.toString() ? `?${params}` : ''}`;
+
   return (
     <div className="map-browse">
       <aside className="map-browse-side">
         <h1>Map</h1>
-        <p className="muted small">{pins.length} listings with a pin</p>
+        <p className="muted small">{pins.length} listing{pins.length === 1 ? '' : 's'} with a pin</p>
         <form onSubmit={applyLoc} className="stack" style={{ gap: 10 }}>
           <LocationFields
             allowEmptyRegion
@@ -119,7 +146,7 @@ export default function MapBrowse() {
           </div>
           <button className="btn btn-primary btn-sm" type="submit">Apply</button>
         </form>
-        <Link to={listingsPath} className="link-btn">List view</Link>
+        <Link to={listHref} className="link-btn">List view</Link>
         <div className="map-pin-list">
           {pins.map((p) => (
             <button
@@ -145,7 +172,7 @@ export default function MapBrowse() {
             <div>
               <strong>{active.name}</strong>
               <p className="muted small">
-                <MapPin size={12} /> {active.location?.city || active.location?.region}
+                <MapPin size={12} /> {active.location?.suburb || active.location?.city || active.location?.region}
               </p>
               <p>{formatPrice(active.price, active)}</p>
               <Link to={listingPath(active.slug)} className="btn btn-primary btn-sm">View listing</Link>

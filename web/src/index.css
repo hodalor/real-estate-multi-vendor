@@ -104,6 +104,7 @@ p { margin: 0; line-height: 1.6; }
 
 .header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .header-link { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; font-weight: 600; font-size: 14px; }
+.header-link.icon-only { width: 44px; padding: 0; justify-content: center; }
 .header-link:hover { background: var(--line-2); }
 .cart-icon { position: relative; display: inline-flex; }
 .badge { position: absolute; top: -8px; right: -10px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; }
@@ -423,6 +424,7 @@ p { margin: 0; line-height: 1.6; }
   display: flex; flex: 1 1 520px; flex-wrap: wrap; align-items: flex-end; gap: 8px;
   min-width: min(100%, 320px); max-width: 720px;
 }
+.shop-location-bar .chips { flex: 0 0 auto; }
 .shop-location-bar .location-fields {
   display: grid; flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px; margin: 0; align-items: end;

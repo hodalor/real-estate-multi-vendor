@@ -110,6 +110,18 @@ export default function Shop() {
             onChange={({ region, city, suburb }) => setLocDraft({ region, city, suburb: suburb || '' })}
             labels={{ regionPlaceholder: 'All regions', cityPlaceholder: 'City / town' }}
           />
+          <div className="chips">
+            {[['sale', 'Sale'], ['rent', 'Rent']].map(([v, l]) => (
+              <button
+                key={v}
+                type="button"
+                className={`chip ${params.get('listingType') === v ? 'active' : ''}`}
+                onClick={() => update({ listingType: params.get('listingType') === v ? '' : v })}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
           <button type="submit" className="btn btn-dark btn-sm">Apply</button>
         </form>
         <div className="shop-tools">

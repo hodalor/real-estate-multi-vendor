@@ -118,6 +118,8 @@ export const GHANA_CITIES = {
   ],
 };
 
+const TOWN_AREAS = ['Town centre', 'New site', 'Residential area', 'Estates', 'Zongo'];
+
 export function citiesForRegion(region) {
   if (!region) return [];
   return GHANA_CITIES[region] || [];
@@ -126,4 +128,9 @@ export function citiesForRegion(region) {
 export function isKnownCity(region, city) {
   if (!city) return false;
   return citiesForRegion(region).some((c) => c.toLowerCase() === city.toLowerCase());
+}
+
+export function suburbsForCity(city) {
+  if (!city) return TOWN_AREAS;
+  return TOWN_AREAS;
 }

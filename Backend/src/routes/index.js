@@ -24,7 +24,7 @@ import * as chats from '../controllers/chatController.js';
 import * as cron from '../controllers/cronController.js';
 import { uploadImages, uploadMiddleware } from '../controllers/uploadController.js';
 import { env } from '../config/env.js';
-import { GHANA_REGIONS, GHANA_CITIES } from '../data/ghanaLocations.js';
+import { GHANA_REGIONS, GHANA_CITIES, GHANA_SUBURBS } from '../data/ghanaLocations.js';
 
 const router = Router();
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
@@ -59,7 +59,7 @@ router.post('/cron/alerts', cron.cronAuth, cron.runAlerts);
 
 // Store configuration
 router.get('/settings', settings.publicSettings);
-router.get('/locations/ghana', (_req, res) => res.json({ regions: GHANA_REGIONS, cities: GHANA_CITIES }));
+router.get('/locations/ghana', (_req, res) => res.json({ regions: GHANA_REGIONS, cities: GHANA_CITIES, suburbs: GHANA_SUBURBS }));
 
 // Auth
 router.post('/auth/register', authLimiter, auth.register);

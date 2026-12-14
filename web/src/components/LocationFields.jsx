@@ -1,8 +1,9 @@
-import { GHANA_REGIONS, citiesForRegion, isKnownCity, OTHER_CITY } from '../lib/ghanaLocations';
+import { GHANA_REGIONS, citiesForRegion, isKnownCity, isKnownSuburb, OTHER_CITY, suburbsForCity } from '../lib/ghanaLocations';
+
+const OTHER_SUBURB = '__other_suburb__';
 
 /**
- * Region + city/town (+ optional suburb). City is a dropdown of known places
- * with "Other" so users can type a town that is not listed.
+ * Region + city/town + suburb/neighbourhood dropdowns.
  */
 export default function LocationFields({
   region = '',
@@ -17,7 +18,12 @@ export default function LocationFields({
   const cities = citiesForRegion(region);
   const known = isKnownCity(region, city);
   const citySelect = !city ? '' : known ? city : OTHER_CITY;
-  const showCustom = citySelect === OTHER_CITY;
+  const showCustomCity = citySelect === OTHER_CITY;
+
+  const neighbourhoods = suburbsForCity(city);
+  const knownSuburb = isKnownSuburb(city, suburb);
+  const suburbSelect = !suburb ? '' : knownSuburb ? suburb : OTHER_SUBURB;
+  const showCustomSuburb = showSuburb && suburbSelect === OTHER_SUBURB;
 
   const set = (patch) => onChange({ region, city, suburb, ...patch });
 
@@ -29,8 +35,7 @@ export default function LocationFields({
           required={required && !allowEmptyRegion}
           value={region}
           onChange={(e) => {
-            const next = e.target.value;
-            set({ region: next, city: '' });
+            set({ region: e.target.value, city: '', suburb: '' });
           }}
         >
           {allowEmptyRegion && <option value="">{labels.regionPlaceholder || 'All regions'}</option>}
@@ -48,7 +53,7 @@ export default function LocationFields({
           disabled={!region && !allowEmptyRegion}
           onChange={(e) => {
             const v = e.target.value;
-            set({ city: v === OTHER_CITY ? '' : v });
+            set({ city: v === OTHER_CITY ? '' : v, suburb: '' });
           }}
         >
           <option value="">{labels.cityPlaceholder || (region ? 'Select city / town' : 'Select region first')}</option>
@@ -59,13 +64,13 @@ export default function LocationFields({
         </select>
       </label>
 
-      {showCustom && (
+      {showCustomCity && (
         <label>
           {labels.otherCity || 'Type city / town'}
           <input
             required={required}
             value={city}
-            onChange={(e) => set({ city: e.target.value })}
+            onChange={(e) => set({ city: e.target.value, suburb: '' })}
             placeholder="e.g. New site, village, estate name"
           />
         </label>
@@ -74,10 +79,30 @@ export default function LocationFields({
       {showSuburb && (
         <label>
           {labels.suburb || 'Suburb / neighbourhood'}
+          <select
+            value={suburbSelect}
+            disabled={!city}
+            onChange={(e) => {
+              const v = e.target.value;
+              set({ suburb: v === OTHER_SUBURB ? '' : v });
+            }}
+          >
+            <option value="">{city ? 'Select neighbourhood' : 'Select city first'}</option>
+            {neighbourhoods.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+            <option value={OTHER_SUBURB}>Other (type it)</option>
+          </select>
+        </label>
+      )}
+
+      {showCustomSuburb && (
+        <label>
+          Type neighbourhood
           <input
             value={suburb || ''}
             onChange={(e) => set({ suburb: e.target.value })}
-            placeholder="Optional"
+            placeholder="Estate, area, landmark"
           />
         </label>
       )}

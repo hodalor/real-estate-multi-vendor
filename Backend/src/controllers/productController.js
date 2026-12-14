@@ -3,6 +3,8 @@ import Category from '../models/Category.js';
 import { ApiError, paginate } from '../utils/ApiError.js';
 import { getSettings } from '../services/settings.js';
 import { expireBoosts } from './boostController.js';
+import { parseListingSearch } from '../utils/parseListingSearch.js';
+import { coordsForLocation } from '../data/ghanaLocations.js';
 
 const SORTS = {
   newest: { createdAt: -1 },
@@ -144,12 +146,16 @@ function normalizePropertyFields(payload) {
     if (loc.lng !== undefined && loc.lng !== '') loc.lng = Number(loc.lng);
     if (loc.lat !== undefined && !Number.isFinite(loc.lat)) delete loc.lat;
     if (loc.lng !== undefined && !Number.isFinite(loc.lng)) delete loc.lng;
+    const region = String(loc.region || '').trim();
+    const city = String(loc.city || '').trim();
+    const suburb = String(loc.suburb || '').trim();
+    const fallback = coordsForLocation({ region, city, suburb });
     payload.location = {
-      region: String(loc.region || '').trim(),
-      city: String(loc.city || '').trim(),
-      suburb: String(loc.suburb || '').trim(),
-      ...(Number.isFinite(loc.lat) ? { lat: loc.lat } : {}),
-      ...(Number.isFinite(loc.lng) ? { lng: loc.lng } : {}),
+      region,
+      city,
+      suburb,
+      lat: Number.isFinite(loc.lat) ? loc.lat : fallback.lat,
+      lng: Number.isFinite(loc.lng) ? loc.lng : fallback.lng,
     };
   }
 
@@ -175,14 +181,27 @@ export async function listProducts(req, res) {
   if (isAdmin && status) filter.status = status;
   else if (!isAdmin) filter.status = 'active';
 
-  let useText = false;
-  if (q) {
-    const term = String(q).trim();
-    if (term) {
-      // Prefer Mongo text index when available; fall back to regex
-      filter.$text = { $search: term };
-      useText = true;
-    }
+  const parsed = parseListingSearch(q);
+  const type = listingType || parsed.listingType;
+  const placeRegion = region || parsed.region;
+  const placeCity = city || parsed.city;
+  const placeSuburb = suburb || parsed.suburb;
+  const beds = bedrooms || parsed.bedrooms;
+  const term = parsed.term;
+
+  if (term) {
+    const rx = new RegExp(escapeRegex(term), 'i');
+    filter.$or = [
+      { name: rx },
+      { brand: rx },
+      { tags: rx },
+      { sku: rx },
+      { description: rx },
+      { address: rx },
+      { 'location.city': rx },
+      { 'location.suburb': rx },
+      { 'location.region': rx },
+    ];
   }
   if (category) {
     const cat = /^[a-f\d]{24}$/i.test(category)
@@ -194,11 +213,16 @@ export async function listProducts(req, res) {
   }
   if (brand) filter.brand = { $in: String(brand).split(',') };
   if (condition) filter.condition = condition;
-  if (listingType) filter.listingType = listingType;
-  if (region) filter['location.region'] = new RegExp(`^${escapeRegex(String(region).trim())}$`, 'i');
-  if (city) filter['location.city'] = new RegExp(escapeRegex(String(city).trim()), 'i');
-  if (suburb) filter['location.suburb'] = new RegExp(escapeRegex(String(suburb).trim()), 'i');
-  if (bedrooms !== undefined && bedrooms !== '') filter.bedrooms = { $gte: Number(bedrooms) };
+  if (type) filter.listingType = type;
+  if (placeRegion) filter['location.region'] = new RegExp(`^${escapeRegex(String(placeRegion).trim())}$`, 'i');
+  if (placeCity) {
+    const cityRx = new RegExp(escapeRegex(String(placeCity).trim()), 'i');
+    filter.$and = [...(filter.$and || []), {
+      $or: [{ 'location.city': cityRx }, { 'location.suburb': cityRx }],
+    }];
+  }
+  if (placeSuburb) filter['location.suburb'] = new RegExp(escapeRegex(String(placeSuburb).trim()), 'i');
+  if (beds !== undefined && beds !== '') filter.bedrooms = { $gte: Number(beds) };
   if (req.query.bathrooms !== undefined && req.query.bathrooms !== '') {
     filter.bathrooms = { $gte: Number(req.query.bathrooms) };
   }
@@ -218,11 +242,10 @@ export async function listProducts(req, res) {
   }
 
   const projection = isAdmin ? '' : '-costPrice';
-  const sortSpec = useText && !sort ? { score: { $meta: 'textScore' } } : SORTS[sort] || SORTS.boosted;
+  const sortSpec = SORTS[sort] || SORTS.boosted;
 
   async function run(filterDoc, sortDoc) {
-    let qy = Product.find(filterDoc).select(projection);
-    if (filterDoc.$text) qy = qy.select({ score: { $meta: 'textScore' } });
+    const qy = Product.find(filterDoc).select(projection);
     const [products, total] = await Promise.all([
       qy
         .populate('category', 'name slug')
@@ -235,20 +258,7 @@ export async function listProducts(req, res) {
     return { products, total };
   }
 
-  let result;
-  try {
-    result = await run(filter, sortSpec);
-  } catch {
-    if (filter.$text) {
-      const term = String(q || '').trim();
-      const rx = new RegExp(escapeRegex(term), 'i');
-      delete filter.$text;
-      filter.$or = [{ name: rx }, { brand: rx }, { tags: rx }, { sku: rx }, { description: rx }];
-      result = await run(filter, SORTS[sort] || SORTS.boosted);
-    } else {
-      throw new Error('Product list query failed');
-    }
-  }
+  const result = await run(filter, sortSpec);
 
   res.json({
     products: result.products,
@@ -299,21 +309,44 @@ export async function listBrands(_req, res) {
 }
 
 export async function listMapPins(req, res) {
-  const { listingType, region, city, suburb } = req.query;
+  const { q, listingType, region, city, suburb } = req.query;
+  const parsed = parseListingSearch(q);
+  const type = listingType || parsed.listingType;
+  const placeRegion = region || parsed.region;
+  const placeCity = city || parsed.city;
+  const placeSuburb = suburb || parsed.suburb;
   const filter = {
     status: 'active',
-    'location.lat': { $ne: null, $exists: true },
-    'location.lng': { $ne: null, $exists: true },
     $and: [{ $or: [{ expiresAt: null }, { expiresAt: { $exists: false } }, { expiresAt: { $gt: new Date() } }] }],
   };
-  if (listingType) filter.listingType = listingType;
-  if (region) filter['location.region'] = new RegExp(`^${escapeRegex(String(region).trim())}$`, 'i');
-  if (city) filter['location.city'] = new RegExp(escapeRegex(String(city).trim()), 'i');
-  if (suburb) filter['location.suburb'] = new RegExp(escapeRegex(String(suburb).trim()), 'i');
-  const products = await Product.find(filter)
+  if (type) filter.listingType = type;
+  if (placeRegion) filter['location.region'] = new RegExp(`^${escapeRegex(String(placeRegion).trim())}$`, 'i');
+  if (placeCity) {
+    const cityRx = new RegExp(escapeRegex(String(placeCity).trim()), 'i');
+    filter.$and.push({ $or: [{ 'location.city': cityRx }, { 'location.suburb': cityRx }] });
+  }
+  if (placeSuburb) filter['location.suburb'] = new RegExp(escapeRegex(String(placeSuburb).trim()), 'i');
+  if (parsed.term) {
+    const rx = new RegExp(escapeRegex(parsed.term), 'i');
+    filter.$or = [
+      { name: rx }, { brand: rx }, { description: rx }, { address: rx },
+      { 'location.city': rx }, { 'location.suburb': rx },
+    ];
+  }
+  const docs = await Product.find(filter)
     .select('name slug price listingType bedrooms bathrooms images location priceOnCall pricePeriod')
     .limit(200)
     .sort({ isBoosted: -1, createdAt: -1 });
+  const products = docs.map((doc) => {
+    const p = doc.toObject();
+    const lat = Number(p.location?.lat);
+    const lng = Number(p.location?.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      const c = coordsForLocation(p.location || {});
+      p.location = { ...(p.location || {}), lat: c.lat, lng: c.lng };
+    }
+    return p;
+  });
   res.json({ products, total: products.length });
 }
 

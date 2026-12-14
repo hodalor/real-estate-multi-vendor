@@ -10,6 +10,7 @@ import { useCompare } from '../context/CompareContext';
 import { useSettings } from '../context/SettingsContext';
 import { useCategories } from '../lib/useCategories';
 import { isApprovedLister } from '../lib/lister';
+import { parseListingSearch, searchToParams } from '../lib/searchQuery';
 import CategoryIcon from './CategoryIcon';
 
 const ICONS = {
@@ -52,7 +53,9 @@ export default function Header() {
   const submit = (e) => {
     e.preventDefault();
     setMenuOpen(false);
-    navigate(q.trim() ? `/listings?q=${encodeURIComponent(q.trim())}` : '/listings');
+    const parsed = parseListingSearch(q);
+    const next = searchToParams(parsed);
+    navigate(next.toString() ? `/listings?${next}` : '/listings');
   };
 
   return (
@@ -104,19 +107,17 @@ export default function Header() {
               <Link to="/sell" className="header-link sell-link">{user ? 'Become a lister' : 'List property'}</Link>
             )}
             {user && (
-              <Link to="/inbox" className="header-link cart-link" title="Messages">
+              <Link to="/inbox" className="header-link icon-only cart-link" title="Messages" aria-label="Messages">
                 <span className="cart-icon">
                   <MessageCircle size={20} />
                   {unread > 0 && <span className="badge">{unread > 9 ? '9+' : unread}</span>}
                 </span>
-                <span className="hide-sm">Messages</span>
               </Link>
             )}
             {user ? (
               <div className="dropdown">
-                <button className="header-link">
+                <button className="header-link icon-only" title={user.name} aria-label="Account">
                   <User size={20} />
-                  <span className="hide-sm">Hi, {user.name.split(' ')[0]}</span>
                 </button>
                 <div className="dropdown-menu">
                   <Link to="/inbox"><MessageCircle size={16} /> Messages</Link>
@@ -130,16 +131,14 @@ export default function Header() {
                 </div>
               </div>
             ) : (
-              <Link to="/login" className="header-link">
+              <Link to="/login" className="header-link icon-only" title="Sign in" aria-label="Sign in">
                 <User size={20} />
-                <span className="hide-sm">Sign in</span>
               </Link>
             )}
-            <Link to="/wishlist" className="header-link cart-link">
+            <Link to="/wishlist" className="header-link icon-only cart-link" title="Saved" aria-label="Saved">
               <span className="cart-icon">
                 <Heart size={20} />
               </span>
-              <span className="hide-sm">Saved</span>
             </Link>
           </nav>
         </div>
