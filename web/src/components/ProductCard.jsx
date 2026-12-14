@@ -21,7 +21,7 @@ export default function ProductCard({ product }) {
 
   return (
     <article className={`pcard ${product.isBoosted ? 'pcard-boosted' : ''}`}>
-      <Link to={`/p/${product.slug}`} className="pcard-media">
+      <Link to={`/listing/${product.slug}`} className="pcard-media">
         <img
           src={product.images?.[0] || FALLBACK_IMG}
           alt={product.name}
@@ -43,7 +43,7 @@ export default function ProductCard({ product }) {
           <span className="pcard-brand">{product.location?.city || product.brand || 'Ghana'}</span>
           {product.rating > 0 && <Rating value={product.rating} />}
         </div>
-        <Link to={`/p/${product.slug}`} className="pcard-title">{product.name}</Link>
+        <Link to={`/listing/${product.slug}`} className="pcard-title">{product.name}</Link>
         {(beds > 0 || baths > 0) && (
           <div className="pcard-facts">
             {beds > 0 && <span><BedDouble size={13} /> {beds} bed{beds === 1 ? '' : 's'}</span>}
@@ -61,7 +61,7 @@ export default function ProductCard({ product }) {
             {product.compareAtPrice > product.price && <s>{formatPrice(product.compareAtPrice, product)}</s>}
           </div>
           <Link
-            to={`/p/${product.slug}#inquire`}
+            to={`/listing/${product.slug}#inquire`}
             className="pcard-add"
             aria-label={`Inquire about ${product.name}`}
           >

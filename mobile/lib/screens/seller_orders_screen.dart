@@ -17,17 +17,17 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
   @override
   void initState() {
     super.initState();
-    _future = Api.instance.vendorOrders();
+    _future = Api.instance.vendorInquiries();
   }
 
   Future<void> _refresh() async {
-    setState(() => _future = Api.instance.vendorOrders());
+    setState(() => _future = Api.instance.vendorInquiries());
     await _future;
   }
 
-  Future<void> _update(String id, String status) async {
+  Future<void> _update(String id, String decision) async {
     try {
-      await Api.instance.vendorUpdateOrder(id, {'status': status});
+      await Api.instance.vendorUpdateInquiry(id, {'decision': decision});
       await _refresh();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
@@ -37,7 +37,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Lister inquiries')),
+      appBar: AppBar(title: const Text('Viewing requests')),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: FutureBuilder<List<Map<String, dynamic>>>(
@@ -49,17 +49,19 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
             if (snap.hasError) {
               return EmptyState(icon: Icons.error_outline, title: '${snap.error}');
             }
-            final orders = snap.data ?? [];
-            if (orders.isEmpty) {
-              return const EmptyState(icon: Icons.inventory_2_outlined, title: 'No seller orders yet');
+            final rows = snap.data ?? [];
+            if (rows.isEmpty) {
+              return const EmptyState(icon: Icons.event_available_outlined, title: 'No viewing requests yet');
             }
             return ListView.separated(
               padding: const EdgeInsets.all(16),
-              itemCount: orders.length,
+              itemCount: rows.length,
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (_, i) {
-                final o = orders[i];
+                final o = rows[i];
                 final status = '${o['status'] ?? ''}';
+                final product = o['product'] is Map ? o['product']['name'] : 'Listing';
+                final customer = o['customer'] is Map ? o['customer']['name'] : 'Buyer';
                 return Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -71,19 +73,23 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Expanded(child: Text('${o['orderNumber']}', style: const TextStyle(fontWeight: FontWeight.w800))),
+                        Expanded(child: Text('$product', style: const TextStyle(fontWeight: FontWeight.w800))),
                         Pill.status(status),
                       ]),
                       const SizedBox(height: 6),
-                      Text(formatPrice((o['total'] as num?)?.toDouble()), style: const TextStyle(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 10),
-                      Wrap(spacing: 8, children: [
-                        for (final s in ['confirmed', 'processing', 'ready_for_pickup'])
-                          OutlinedButton(
-                            onPressed: () => _update('${o['_id']}', s),
-                            child: Text(statusLabels[s] ?? s),
-                          ),
-                      ]),
+                      Text('$customer · ${o['preferredViewingAt'] ?? ''}',
+                          style: const TextStyle(color: AppColors.text2, fontSize: 13)),
+                      if (o['message'] != null && '${o['message']}'.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text('${o['message']}'),
+                      ],
+                      if (status == 'pending' || status == 'new' || status == 'contacted') ...[
+                        const SizedBox(height: 10),
+                        Wrap(spacing: 8, children: [
+                          FilledButton(onPressed: () => _update('${o['_id']}', 'accepted'), child: const Text('Accept')),
+                          OutlinedButton(onPressed: () => _update('${o['_id']}', 'declined'), child: const Text('Decline')),
+                        ]),
+                      ],
                     ],
                   ),
                 );

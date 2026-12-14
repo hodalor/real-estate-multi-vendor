@@ -68,24 +68,7 @@ export const PAYMENT_LABELS = {
   card: 'Card',
 };
 
-export const GHANA_REGIONS = [
-  'Greater Accra',
-  'Ashanti',
-  'Central',
-  'Eastern',
-  'Western',
-  'Western North',
-  'Volta',
-  'Oti',
-  'Northern',
-  'Savannah',
-  'North East',
-  'Upper East',
-  'Upper West',
-  'Bono',
-  'Bono East',
-  'Ahafo',
-];
+export { GHANA_REGIONS, GHANA_CITIES, OTHER_CITY, citiesForRegion } from './ghanaLocations';
 
 export const FALLBACK_IMG =
   'data:image/svg+xml;utf8,' +

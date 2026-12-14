@@ -10,6 +10,16 @@ function mergeChannels(saved = []) {
   });
 }
 
+function mergePages(saved = [], defaults = []) {
+  const bySlug = new Map((saved || []).filter((p) => p?.slug).map((p) => [p.slug, p]));
+  const stub = /write your/i;
+  for (const def of defaults) {
+    const cur = bySlug.get(def.slug);
+    if (!cur || !cur.body || stub.test(cur.body)) bySlug.set(def.slug, { ...def, ...cur, body: def.body, title: cur?.title || def.title });
+  }
+  return [...bySlug.values()];
+}
+
 function mergeMethods(saved = []) {
   return DEFAULT_SETTINGS.payments.methods.map((def) => {
     const s = saved.find((m) => m.key === def.key);
@@ -32,7 +42,7 @@ function normalize(doc) {
       },
       footer: { ...d.content.footer, ...s.content?.footer },
       faqs: s.content?.faqs ?? d.content.faqs,
-      pages: s.content?.pages ?? d.content.pages,
+      pages: mergePages(s.content?.pages, d.content.pages),
     },
     store: {
       ...d.store,
@@ -133,6 +143,7 @@ function validate(next) {
     shareCustomerContactWithVendor: share,
     fulfillmentMode: share ? 'direct_to_vendor' : m.fulfillmentMode === 'direct_to_vendor' ? 'direct_to_vendor' : 'hub_delivery',
     requireProductApproval: m.requireProductApproval !== false,
+    listingExpiryDays: Math.round(clampNumber(m.listingExpiryDays, 7, 365, DEFAULT_SETTINGS.marketplace.listingExpiryDays || 90)),
     autoVerifiedBadgeOnApproval: m.autoVerifiedBadgeOnApproval !== false,
     boostEnabled: m.boostEnabled !== false,
     boostDailyRate: clampNumber(m.boostDailyRate, 0, 10000, DEFAULT_SETTINGS.marketplace.boostDailyRate),

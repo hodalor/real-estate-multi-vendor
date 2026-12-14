@@ -7,16 +7,34 @@ import {
   Check,
   ChevronRight,
   ExternalLink,
+  Flag,
   Heart,
   MapPin,
   Maximize2,
   MessageCircle,
+  Phone,
+  Scale,
+  Share2,
   ShieldCheck,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useCompare } from '../context/CompareContext';
 import { formatPrice, listingTypeLabel, FALLBACK_IMG } from '../lib/format';
+import { listingPath, listingsPath, typePath } from '../lib/paths';
+import { telHref, whatsappHref } from '../lib/phone';
 import ProductCard, { Rating } from '../components/ProductCard';
+
+const REPORT_REASONS = [
+  ['fake_listing', 'Fake listing'],
+  ['wrong_price', 'Wrong price'],
+  ['already_sold', 'Already sold / rented'],
+  ['wrong_location', 'Wrong location'],
+  ['scam', 'Scam / fraud'],
+  ['duplicate', 'Duplicate'],
+  ['offensive', 'Offensive'],
+  ['other', 'Other'],
+];
 
 function upsertMeta(attr, key, content) {
   if (!content) return;
@@ -66,6 +84,7 @@ export default function ProductDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const compare = useCompare();
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
   const [error, setError] = useState('');
@@ -76,10 +95,13 @@ export default function ProductDetail() {
   const [busy, setBusy] = useState(false);
   const [ok, setOk] = useState('');
   const [formError, setFormError] = useState('');
+  const [reportOpen, setReportOpen] = useState(false);
+  const [report, setReport] = useState({ reason: 'fake_listing', details: '' });
+  const [reportOk, setReportOk] = useState('');
 
   const toggleWish = async () => {
     if (!user) {
-      navigate('/login', { state: { from: `/p/${slug}` } });
+      navigate('/login', { state: { from: listingPath(slug) } });
       return;
     }
     try {
@@ -209,7 +231,7 @@ export default function ProductDetail() {
   const submitInquiry = async (e) => {
     e.preventDefault();
     if (!user) {
-      navigate('/login', { state: { from: `/p/${slug}` } });
+      navigate('/login', { state: { from: listingPath(slug) } });
       return;
     }
     setBusy(true);
@@ -243,7 +265,7 @@ export default function ProductDetail() {
     return (
       <div className="container empty">
         <h3>{error}</h3>
-        <Link to="/shop" className="btn btn-primary">Browse properties</Link>
+        <Link to={listingsPath} className="btn btn-primary">Browse listings</Link>
       </div>
     );
   }
@@ -276,7 +298,7 @@ export default function ProductDetail() {
         <ChevronRight size={14} />
         {product.category && (
           <>
-            <Link to={`/c/${product.category.slug}`}>{product.category.name}</Link>
+            <Link to={typePath(product.category.slug)}>{product.category.name}</Link>
             <ChevronRight size={14} />
           </>
         )}
@@ -354,14 +376,114 @@ export default function ProductDetail() {
                 : 'Available for viewing'}
           </div>
 
-          <div className="buy-row">
-            <a href="#inquire" className="btn btn-primary btn-lg grow">
+          <div className="buy-row contact-row">
+            {telHref(product.vendor?.phone) && (
+              <a className="btn btn-primary" href={telHref(product.vendor.phone)}>
+                <Phone size={18} /> Call
+              </a>
+            )}
+            {whatsappHref(product.vendor?.whatsapp || product.vendor?.phone) && (
+              <a
+                className="btn btn-outline"
+                href={whatsappHref(
+                  product.vendor?.whatsapp || product.vendor?.phone,
+                  `Hi, I saw ${product.name} on NovaHomes and would like to know more.`
+                )}
+                target="_blank"
+                rel="noreferrer"
+              >
+                WhatsApp
+              </a>
+            )}
+            <a href="#inquire" className="btn btn-outline">
               <MessageCircle size={18} /> Book viewing
             </a>
-            <button type="button" className={`btn btn-outline btn-lg ${saved ? 'active' : ''}`} onClick={toggleWish} aria-label="Save property">
+          </div>
+          <div className="buy-row">
+            <button type="button" className={`btn btn-outline ${saved ? 'active' : ''}`} onClick={toggleWish} aria-label="Save property">
               <Heart size={18} fill={saved ? 'currentColor' : 'none'} /> Saved
             </button>
+            <button
+              type="button"
+              className={`btn btn-outline ${compare.has(product._id) ? 'active' : ''}`}
+              onClick={() => {
+                if (!compare.has(product._id) && compare.count >= compare.max) {
+                  alert('Compare up to 3 listings. Remove one first.');
+                  return;
+                }
+                compare.toggle(product._id);
+              }}
+            >
+              <Scale size={16} /> {compare.has(product._id) ? 'In compare' : 'Compare'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={async () => {
+                const url = window.location.href;
+                try {
+                  if (navigator.share) await navigator.share({ title: product.name, url });
+                  else {
+                    await navigator.clipboard.writeText(url);
+                    alert('Link copied');
+                  }
+                } catch {
+                  /* user cancelled share */
+                }
+              }}
+            >
+              <Share2 size={16} /> Share
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => {
+                if (!user) {
+                  navigate('/login', { state: { from: listingPath(slug) } });
+                  return;
+                }
+                setReportOpen(true);
+              }}
+            >
+              <Flag size={16} /> Report
+            </button>
           </div>
+          {reportOk && <div className="alert ok">{reportOk}</div>}
+          {reportOpen && (
+            <form
+              className="card"
+              style={{ marginTop: 8 }}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  const d = await api('/reports', {
+                    method: 'POST',
+                    body: { product: product._id, reason: report.reason, details: report.details },
+                  });
+                  setReportOk(d.message || 'Report sent');
+                  setReportOpen(false);
+                } catch (err) {
+                  alert(err.message);
+                }
+              }}
+            >
+              <h3>Report this listing</h3>
+              <label className="field">
+                <span>Reason</span>
+                <select value={report.reason} onChange={(e) => setReport({ ...report, reason: e.target.value })}>
+                  {REPORT_REASONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+              </label>
+              <label className="field">
+                <span>Details</span>
+                <textarea rows={3} value={report.details} onChange={(e) => setReport({ ...report, details: e.target.value })} />
+              </label>
+              <div className="buy-row">
+                <button className="btn btn-primary" type="submit">Send report</button>
+                <button type="button" className="btn btn-outline" onClick={() => setReportOpen(false)}>Cancel</button>
+              </div>
+            </form>
+          )}
 
           <div className="assurance">
             <div><ShieldCheck size={18} /><span><strong>Moderated listings</strong> on NovaHomes</span></div>

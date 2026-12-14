@@ -11,7 +11,7 @@ const bannerSchema = new Schema(
     title: String,
     subtitle: String,
     ctaLabel: { type: String, default: 'Browse homes' },
-    link: { type: String, default: '/shop' },
+    link: { type: String, default: '/listings' },
     enabled: { type: Boolean, default: true },
   },
   { _id: true }
@@ -85,15 +85,35 @@ export const DEFAULT_SETTINGS = {
       {
         slug: 'how-it-works',
         title: 'How it works',
-        body: 'Browse listings, send an inquiry, schedule a viewing, and deal directly with the home owner or agency.',
+        body: `Browse listings by region, city, price and beds. Open a property, call or WhatsApp the lister, or book a viewing. The owner or agency accepts or proposes another time. Deals are arranged directly between you and the lister — NovaHomes does not collect rent or sale proceeds.
+
+Saved searches email you when a new home matches. Compare up to three listings. Report anything that looks fake so we can take it down.`,
       },
       {
         slug: 'list-your-property',
-        title: 'List your property',
-        body: 'Home owners and agencies can apply to list. Once approved, publish sale and rental listings for moderation and go live.',
+        title: 'Listing rules',
+        body: `You must own the property or be authorised to market it. Photos must be of the actual home. Prices, beds, baths and location must be accurate. Listings stay live for 30, 60 or 90 days and then archive unless you renew them.
+
+Do not post duplicate ads, bait prices, or another agent's listing without permission. We moderate new listings and can take down a listing after a report. Boosts are optional paid placement — they do not skip moderation.`,
       },
-      { slug: 'privacy', title: 'Privacy policy', body: 'Write your privacy policy here.' },
-      { slug: 'terms', title: 'Terms & conditions', body: 'Write your terms and conditions here.' },
+      {
+        slug: 'privacy',
+        title: 'Privacy policy',
+        body: `NovaHomes collects the account details you give us (name, email, phone), listings you publish, viewing requests, saved searches, and reports. We use this to run the marketplace: show homes, connect buyers with listers, send email or SMS about viewings, and keep the site safe.
+
+When you book a viewing we share your name, phone and email with that lister so they can confirm the appointment. We do not sell your data. Payment details for boosts are processed by Paystack — we store the payment reference, not your card number.
+
+You can update your profile, delete saved searches, and ask us to close your account by emailing the address in the site footer. We keep records needed for disputes and legal requests.`,
+      },
+      {
+        slug: 'terms',
+        title: 'Terms & conditions',
+        body: `NovaHomes is a classified listings platform for property in Ghana. We are not a party to sale or rental contracts. Verify ownership, title, and the condition of any property before you pay a deposit.
+
+Listers must be truthful. Buyers must use the platform in good faith. We may suspend accounts that spam, scam, or repeatedly post listings we take down. Featured and boosted placement is paid advertising, not an endorsement.
+
+Viewing appointments are agreements between buyer and lister. Email and SMS notices are a convenience, not a guarantee of delivery. Ghana law applies.`,
+      },
     ],
   },
   store: {
@@ -143,6 +163,8 @@ export const DEFAULT_SETTINGS = {
     fulfillmentMode: 'direct_to_vendor', // hub_delivery | direct_to_vendor
     // Listing moderation before public publish
     requireProductApproval: true,
+    // Default listing lifetime if the lister does not pick 30/60/90
+    listingExpiryDays: 90,
     // Auto-grant verified (red) badge when vendor KYC is approved
     autoVerifiedBadgeOnApproval: true,
     // Boost pricing
@@ -223,6 +245,7 @@ const settingsSchema = new Schema(
       shareCustomerContactWithVendor: Boolean,
       fulfillmentMode: { type: String, enum: ['hub_delivery', 'direct_to_vendor'] },
       requireProductApproval: Boolean,
+      listingExpiryDays: Number,
       autoVerifiedBadgeOnApproval: Boolean,
       boostEnabled: Boolean,
       boostDailyRate: Number,

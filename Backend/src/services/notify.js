@@ -128,4 +128,88 @@ export const notify = {
       html: `<p>A refund of <strong>GH₵${amount}</strong> for order <strong>${order.orderNumber}</strong> has been initiated to your original payment method.</p>`,
     });
   },
+
+  async viewingRequested({ buyer, vendor, product, inquiry }) {
+    const when = inquiry.preferredViewingAt
+      ? new Date(inquiry.preferredViewingAt).toLocaleString('en-GB')
+      : 'a time they chose';
+    const listingUrl = `${env.webUrl}/p/${product.slug}`;
+    const hubUrl = `${env.webUrl}/seller/viewings`;
+    await Promise.all([
+      sendResendEmail({
+        to: vendor?.email,
+        subject: `New viewing request · ${product.name}`,
+        text: `${buyer?.name || 'A buyer'} requested a viewing of ${product.name} on ${when}. Open lister hub: ${hubUrl}`,
+        html: `<p><strong>${buyer?.name || 'A buyer'}</strong> requested a viewing of <a href="${listingUrl}">${product.name}</a> on <strong>${when}</strong>.</p><p>Phone: ${inquiry.phone || buyer?.phone || '—'}</p><p><a href="${hubUrl}">Accept or decline in your lister hub</a></p>`,
+      }),
+      sendHubtelSms({
+        to: vendor?.phone,
+        message: `NovaHomes: Viewing request for ${product.name} on ${when}. Reply in your lister hub.`,
+      }),
+      sendResendEmail({
+        to: inquiry.email || buyer?.email,
+        subject: `Viewing requested · ${product.name}`,
+        text: `We sent your viewing request for ${product.name} (${when}) to the lister. They will accept or decline.`,
+        html: `<p>Your viewing request for <a href="${listingUrl}">${product.name}</a> (${when}) was sent. The owner will confirm if they are free.</p>`,
+      }),
+    ]);
+  },
+
+  async viewingDecided({ buyer, vendor, product, inquiry }) {
+    const when = inquiry.proposedViewingAt || inquiry.preferredViewingAt;
+    const whenLabel = when ? new Date(when).toLocaleString('en-GB') : '';
+    const listingUrl = `${env.webUrl}/p/${product.slug}`;
+    const accountUrl = `${env.webUrl}/account`;
+    const status = inquiry.status;
+    let subject = `Viewing update · ${product.name}`;
+    let text = `Your viewing for ${product.name} was updated: ${status}.`;
+    if (status === 'accepted') {
+      subject = `Viewing accepted · ${product.name}`;
+      text = `${vendor?.shopName || 'The lister'} accepted your viewing of ${product.name} on ${whenLabel}.`;
+    } else if (status === 'proposed') {
+      subject = `New viewing time · ${product.name}`;
+      text = `${vendor?.shopName || 'The lister'} proposed ${whenLabel} for ${product.name}. Accept it in My viewings.`;
+    } else if (status === 'declined') {
+      subject = `Viewing declined · ${product.name}`;
+      text = `${vendor?.shopName || 'The lister'} is not available at that time${inquiry.proposedViewingAt ? `. They proposed ${whenLabel}` : ''}.`;
+    }
+    await Promise.all([
+      sendResendEmail({
+        to: inquiry.email || buyer?.email,
+        subject,
+        text: `${text} ${accountUrl}`,
+        html: `<p>${text}</p>${inquiry.vendorNote ? `<p>Note: ${inquiry.vendorNote}</p>` : ''}<p><a href="${listingUrl}">View listing</a> · <a href="${accountUrl}">My viewings</a></p>`,
+      }),
+      sendHubtelSms({
+        to: inquiry.phone || buyer?.phone,
+        message: `NovaHomes: ${text}`,
+      }),
+    ]);
+  },
+
+  async listingReported(report, product, reporter) {
+    const to = env.email.support;
+    if (!to) {
+      console.log(`[email:dev] listing reported ${product?.name} by ${reporter?.email} reason=${report.reason}`);
+      return { skipped: true };
+    }
+    return sendResendEmail({
+      to,
+      subject: `Listing reported · ${product.name}`,
+      text: `${reporter?.email} reported ${product.name} (${report.reason}). Review in admin.`,
+      html: `<p>${reporter?.name || reporter?.email} reported <strong>${product.name}</strong> (${report.reason}).</p><p>${report.details || ''}</p><p><a href="${env.adminUrl}/reports">Open reports</a></p>`,
+    });
+  },
+
+  async savedSearchAlert(user, search, matches) {
+    const links = matches
+      .map((p) => `<li><a href="${env.webUrl}/p/${p.slug}">${p.name}</a></li>`)
+      .join('');
+    return sendResendEmail({
+      to: user.email,
+      subject: `${matches.length} new home${matches.length === 1 ? '' : 's'} match “${search.name}”`,
+      text: `New listings match your saved search ${search.name}. ${env.webUrl}/listings`,
+      html: `<p>Hi ${user.name},</p><p>New listings match <strong>${search.name}</strong>:</p><ul>${links}</ul><p><a href="${env.webUrl}/listings">Browse all</a></p>`,
+    });
+  },
 };

@@ -19,7 +19,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Categories')),
+      appBar: AppBar(title: const Text('Property types')),
       body: FutureBuilder<List<Category>>(
         future: _future,
         builder: (context, snap) {

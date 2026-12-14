@@ -206,4 +206,38 @@ class Api {
 
   Future<Map<String, dynamic>> openDispute(String orderId, {required String reason, String? details}) =>
       _request('POST', '/orders/$orderId/disputes', body: {'reason': reason, 'details': details});
+
+  Future<Map<String, dynamic>> createInquiry({
+    required String productId,
+    required String preferredViewingAt,
+    String? message,
+    String? phone,
+    String? email,
+  }) =>
+      _request('POST', '/inquiries', body: {
+        'product': productId,
+        'preferredViewingAt': preferredViewingAt,
+        if (message != null) 'message': message,
+        if (phone != null) 'phone': phone,
+        if (email != null) 'email': email,
+      });
+
+  Future<List<Map<String, dynamic>>> myInquiries() async {
+    final d = await _request('GET', '/inquiries/mine', query: {'limit': 50});
+    return List<Map<String, dynamic>>.from(d['inquiries'] as List? ?? []);
+  }
+
+  Future<Map<String, dynamic>> respondInquiry(String id, String decision) =>
+      _request('PATCH', '/inquiries/$id', body: {'decision': decision});
+
+  Future<List<Map<String, dynamic>>> vendorInquiries() async {
+    final d = await _request('GET', '/vendor/inquiries', query: {'limit': 50});
+    return List<Map<String, dynamic>>.from(d['inquiries'] as List? ?? []);
+  }
+
+  Future<Map<String, dynamic>> vendorUpdateInquiry(String id, Map<String, dynamic> body) =>
+      _request('PATCH', '/vendor/inquiries/$id', body: body);
+
+  Future<Map<String, dynamic>> reportListing({required String productId, required String reason, String? details}) =>
+      _request('POST', '/reports', body: {'product': productId, 'reason': reason, 'details': details});
 }

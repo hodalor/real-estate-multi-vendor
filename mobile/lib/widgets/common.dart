@@ -200,7 +200,7 @@ class ProductCard extends StatelessWidget {
                             child: const SizedBox(
                               width: 36,
                               height: 36,
-                              child: Icon(Icons.add_shopping_cart_rounded, color: Colors.white, size: 18),
+                              child: Icon(Icons.favorite_outline_rounded, color: Colors.white, size: 18),
                             ),
                           ),
                         ),
@@ -299,7 +299,7 @@ class ComboCard extends StatelessWidget {
                           child: const SizedBox(
                             width: 36,
                             height: 36,
-                            child: Icon(Icons.add_shopping_cart_rounded, color: Colors.white, size: 18),
+                            child: Icon(Icons.favorite_outline_rounded, color: Colors.white, size: 18),
                           ),
                         ),
                       ),
@@ -322,7 +322,7 @@ void showAddedSnack(BuildContext context, String name) {
       content: Row(children: [
         const Icon(Icons.check_circle_rounded, color: Color(0xFF4ADE80), size: 20),
         const SizedBox(width: 10),
-        Expanded(child: Text('$name added to cart', maxLines: 1, overflow: TextOverflow.ellipsis)),
+        Expanded(child: Text('$name saved', maxLines: 1, overflow: TextOverflow.ellipsis)),
       ]),
       duration: const Duration(seconds: 2),
     ));

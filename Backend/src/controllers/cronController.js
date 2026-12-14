@@ -1,6 +1,8 @@
 import { expireUnpaidOrders } from '../services/payments/index.js';
 import { runSlaReminders } from '../services/sla.js';
 import { expireBoosts } from './boostController.js';
+import { expireListings } from './productController.js';
+import { runSavedSearchAlerts } from './savedSearchController.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 
@@ -13,10 +15,12 @@ export function cronAuth(req, _res, next) {
 }
 
 export async function runAll(_req, res) {
-  const [payments, sla, boosts] = await Promise.all([
+  const [payments, sla, boosts, listings, alerts] = await Promise.all([
     expireUnpaidOrders().catch((e) => ({ error: e.message })),
     runSlaReminders().catch((e) => ({ error: e.message })),
     expireBoosts().catch((e) => ({ error: e.message })),
+    expireListings().catch((e) => ({ error: e.message })),
+    runSavedSearchAlerts().catch((e) => ({ error: e.message })),
   ]);
   res.json({
     ok: true,
@@ -24,7 +28,19 @@ export async function runAll(_req, res) {
     payments,
     sla,
     boosts,
+    listings,
+    alerts,
   });
+}
+
+export async function runListings(_req, res) {
+  const n = await expireListings();
+  res.json({ ok: true, expired: n });
+}
+
+export async function runAlerts(_req, res) {
+  const n = await runSavedSearchAlerts();
+  res.json({ ok: true, sent: n });
 }
 
 export async function runPayments(_req, res) {

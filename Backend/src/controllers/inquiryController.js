@@ -1,9 +1,10 @@
 import Inquiry, { INQUIRY_STATUSES } from '../models/Inquiry.js';
 import Product from '../models/Product.js';
 import { ApiError, paginate } from '../utils/ApiError.js';
+import { notify } from '../services/notify.js';
 
-const OWNER_DECISIONS = ['accepted', 'declined'];
-const PUBLIC_STATUSES = ['pending', 'accepted', 'declined', 'completed', 'cancelled'];
+const OWNER_DECISIONS = ['accepted', 'declined', 'proposed'];
+const PUBLIC_STATUSES = ['pending', 'proposed', 'accepted', 'declined', 'completed', 'cancelled'];
 
 function normalizeStatus(status) {
   if (!status) return status;
@@ -48,8 +49,15 @@ export async function createInquiry(req, res) {
 
   await inquiry.populate([
     { path: 'product', select: 'name slug images price listingType location' },
-    { path: 'vendor', select: 'shopName slug phone email badge' },
+    { path: 'vendor', select: 'shopName slug phone email badge whatsapp' },
   ]);
+
+  notify.viewingRequested({
+    buyer: req.user,
+    vendor: inquiry.vendor,
+    product: inquiry.product,
+    inquiry,
+  }).catch((e) => console.error('viewingRequested notify', e.message));
 
   res.status(201).json({
     inquiry,
@@ -123,6 +131,10 @@ export async function vendorUpdateInquiry(req, res) {
   if (vendorNote !== undefined) inquiry.vendorNote = String(vendorNote).slice(0, 2000);
   if (proposedViewingAt !== undefined) {
     inquiry.proposedViewingAt = proposedViewingAt ? new Date(proposedViewingAt) : undefined;
+    if (inquiry.proposedViewingAt && (!decision || decision === 'declined')) {
+      inquiry.status = 'proposed';
+      inquiry.closedAt = undefined;
+    }
   }
   if (preferredViewingAt !== undefined) {
     inquiry.preferredViewingAt = preferredViewingAt ? new Date(preferredViewingAt) : inquiry.preferredViewingAt;
@@ -132,16 +144,67 @@ export async function vendorUpdateInquiry(req, res) {
   await inquiry.populate([
     { path: 'product', select: 'name slug images price listingType' },
     { path: 'customer', select: 'name email phone' },
+    { path: 'vendor', select: 'shopName slug phone email' },
   ]);
+
+  if (OWNER_DECISIONS.includes(inquiry.status)) {
+    notify.viewingDecided({
+      buyer: inquiry.customer,
+      vendor: inquiry.vendor,
+      product: inquiry.product,
+      inquiry,
+    }).catch((e) => console.error('viewingDecided notify', e.message));
+  }
 
   const msg =
     inquiry.status === 'accepted'
       ? 'Viewing accepted — you are available at that time'
-      : inquiry.status === 'declined'
-        ? 'Viewing declined'
-        : 'Updated';
+      : inquiry.status === 'proposed'
+        ? 'New time proposed to the buyer'
+        : inquiry.status === 'declined'
+          ? 'Viewing declined'
+          : 'Updated';
 
   res.json({ inquiry, message: msg });
+}
+
+/** Buyer: accept a counter-proposed time or cancel. */
+export async function customerRespondInquiry(req, res) {
+  const inquiry = await Inquiry.findOne({ _id: req.params.id, customer: req.user._id });
+  if (!inquiry) throw ApiError.notFound('Viewing request not found');
+
+  const decision = req.body.decision;
+  if (decision === 'accept_proposal') {
+    if (!inquiry.proposedViewingAt) throw ApiError.badRequest('The lister has not proposed another time');
+    inquiry.preferredViewingAt = inquiry.proposedViewingAt;
+    inquiry.status = 'accepted';
+    inquiry.decidedAt = new Date();
+    inquiry.closedAt = undefined;
+  } else if (decision === 'cancel') {
+    inquiry.status = 'cancelled';
+    inquiry.closedAt = new Date();
+  } else {
+    throw ApiError.badRequest('decision must be accept_proposal or cancel');
+  }
+
+  await inquiry.save();
+  await inquiry.populate([
+    { path: 'product', select: 'name slug images price listingType' },
+    { path: 'vendor', select: 'shopName slug phone email' },
+    { path: 'customer', select: 'name email phone' },
+  ]);
+
+  notify.viewingDecided({
+    buyer: inquiry.customer,
+    vendor: inquiry.vendor,
+    product: inquiry.product,
+    inquiry,
+  }).catch((e) => console.error('viewingDecided notify', e.message));
+
+  res.json({
+    inquiry,
+    message: decision === 'accept_proposal' ? 'Proposed time accepted' : 'Viewing cancelled',
+  });
 }
 
 /** Admin: all viewing appointments. */

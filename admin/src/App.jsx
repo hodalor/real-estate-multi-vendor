@@ -7,6 +7,7 @@ import Products from './pages/Products';
 import ProductForm from './pages/ProductForm';
 import Categories from './pages/Categories';
 import Viewings from './pages/Viewings';
+import Reports from './pages/Reports';
 import Customers from './pages/Customers';
 import Settings from './pages/Settings';
 import Vendors from './pages/Vendors';
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="vendors/:id" element={<Permit path="/vendors"><VendorDetail /></Permit>} />
         <Route path="boosts" element={<Permit path="/boosts"><Boosts /></Permit>} />
         <Route path="viewings" element={<Permit path="/viewings"><Viewings /></Permit>} />
+        <Route path="reports" element={<Permit path="/reports"><Reports /></Permit>} />
         <Route path="customers" element={<Permit path="/customers"><Customers /></Permit>} />
         <Route path="users" element={<Permit path="/users"><Users /></Permit>} />
         <Route path="users/:id" element={<Permit path="/users"><UserDetail /></Permit>} />

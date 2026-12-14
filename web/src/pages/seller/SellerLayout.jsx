@@ -7,7 +7,7 @@ import { api } from '../../lib/api';
 const NAV = [
   { to: '/seller', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/seller/products', label: 'Listings', icon: Package },
-  { to: '/seller/orders', label: 'Viewings', icon: CalendarCheck },
+  { to: '/seller/viewings', label: 'Viewings', icon: CalendarCheck },
   { to: '/seller/boosts', label: 'Boosts', icon: Rocket },
   { to: '/seller/profile', label: 'Profile', icon: Store },
 ];

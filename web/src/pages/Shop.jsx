@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronRight, SlidersHorizontal, X, PackageSearch } from 'lucide-react';
 import { api } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 import { useCategories } from '../lib/useCategories';
 import ProductCard, { ProductSkeleton } from '../components/ProductCard';
-import { GHANA_REGIONS } from '../lib/format';
+import LocationFields from '../components/LocationFields';
+import { listingsPath, typePath } from '../lib/paths';
 
 const SORTS = [
   ['newest', 'Newest'],
@@ -17,6 +19,7 @@ const SORTS = [
 export default function Shop() {
   const { slug } = useParams();
   const [params, setParams] = useSearchParams();
+  const { user } = useAuth();
   const categories = useCategories();
   const [brands, setBrands] = useState([]);
   const [data, setData] = useState({ products: [], total: 0, pages: 0 });
@@ -98,29 +101,51 @@ export default function Shop() {
           <p className="muted">{loading ? 'Loading…' : `${data.total} propert${data.total === 1 ? 'y' : 'ies'}`}</p>
         </div>
         <form className="shop-location-bar" onSubmit={applyLocation}>
-          <select
-            aria-label="Region / province"
-            value={locDraft.region}
-            onChange={(e) => setLocDraft((d) => ({ ...d, region: e.target.value }))}
-          >
-            <option value="">Region / province</option>
-            {GHANA_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
-          </select>
-          <input
-            aria-label="City / town"
-            placeholder="City / town"
-            value={locDraft.city}
-            onChange={(e) => setLocDraft((d) => ({ ...d, city: e.target.value }))}
-          />
-          <input
-            aria-label="Suburb"
-            placeholder="Suburb"
-            value={locDraft.suburb}
-            onChange={(e) => setLocDraft((d) => ({ ...d, suburb: e.target.value }))}
+          <LocationFields
+            allowEmptyRegion
+            showSuburb
+            region={locDraft.region}
+            city={locDraft.city}
+            suburb={locDraft.suburb}
+            onChange={({ region, city, suburb }) => setLocDraft({ region, city, suburb: suburb || '' })}
+            labels={{ regionPlaceholder: 'All regions', cityPlaceholder: 'City / town' }}
           />
           <button type="submit" className="btn btn-dark btn-sm">Apply</button>
         </form>
         <div className="shop-tools">
+          <Link to={`/map${params.toString() ? `?${params}` : ''}`} className="btn btn-outline btn-sm">Map</Link>
+          {user && (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={async () => {
+                try {
+                  await api('/saved-searches', {
+                    method: 'POST',
+                    body: {
+                      name: title,
+                      query: {
+                        q: params.get('q') || undefined,
+                        region: params.get('region') || undefined,
+                        city: params.get('city') || undefined,
+                        suburb: params.get('suburb') || undefined,
+                        listingType: params.get('listingType') || undefined,
+                        category: slug || undefined,
+                        minPrice: params.get('minPrice') ? Number(params.get('minPrice')) : undefined,
+                        maxPrice: params.get('maxPrice') ? Number(params.get('maxPrice')) : undefined,
+                        bedrooms: params.get('bedrooms') ? Number(params.get('bedrooms')) : undefined,
+                      },
+                    },
+                  });
+                  alert('Search saved. We will email you when a matching home is listed.');
+                } catch (e) {
+                  alert(e.message);
+                }
+              }}
+            >
+              Save search
+            </button>
+          )}
           <button className="btn btn-outline btn-sm show-md" onClick={() => setFiltersOpen(true)}>
             <SlidersHorizontal size={16} /> Filters
           </button>
@@ -139,11 +164,11 @@ export default function Shop() {
 
           <div className="filter-group">
             <h4>Property type</h4>
-            <Link to={{ pathname: '/shop', search: params.get('q') ? `?q=${params.get('q')}` : '' }} className={`filter-link ${!slug ? 'active' : ''}`}>
+            <Link to={{ pathname: listingsPath, search: params.get('q') ? `?q=${params.get('q')}` : '' }} className={`filter-link ${!slug ? 'active' : ''}`}>
               All types
             </Link>
             {categories.map((c) => (
-              <Link key={c._id} to={`/c/${c.slug}`} className={`filter-link ${slug === c.slug ? 'active' : ''}`}>
+              <Link key={c._id} to={typePath(c.slug)} className={`filter-link ${slug === c.slug ? 'active' : ''}`}>
                 {c.name}
                 <span>{c.productCount}</span>
               </Link>
@@ -228,7 +253,7 @@ export default function Shop() {
               <PackageSearch size={44} strokeWidth={1.4} />
               <h3>No properties found</h3>
               <p className="muted">Try a different search or remove some filters.</p>
-              <Link to="/shop" className="btn btn-primary">Browse all properties</Link>
+              <Link to={listingsPath} className="btn btn-primary">Browse all listings</Link>
             </div>
           ) : (
             <div className="product-grid cols-3">

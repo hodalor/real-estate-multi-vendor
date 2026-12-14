@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Home, Upload } from 'lucide-react';
 import { api, uploadFiles } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
-import { GHANA_REGIONS } from '../lib/format';
+import LocationFields from '../components/LocationFields';
 
 const DOC_TYPES = [
   { type: 'business_registration', label: 'Business registration (agencies)' },
@@ -159,15 +159,13 @@ export default function Sell() {
           <label>Email<input required type="email" value={form.email} onChange={(e) => set('email', e.target.value)} /></label>
           <label>WhatsApp<input value={form.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} /></label>
         </div>
-        <div className="form-row">
-          <label>Region
-            <select value={form.region} onChange={(e) => set('region', e.target.value)}>
-              {GHANA_REGIONS.map((r) => <option key={r}>{r}</option>)}
-            </select>
-          </label>
-          <label>City<input required value={form.city} onChange={(e) => set('city', e.target.value)} /></label>
-          <label>Address<input value={form.address} onChange={(e) => set('address', e.target.value)} /></label>
-        </div>
+        <LocationFields
+          required
+          region={form.region}
+          city={form.city}
+          onChange={({ region, city }) => setForm((f) => ({ ...f, region, city }))}
+        />
+        <label>Address<input value={form.address} onChange={(e) => set('address', e.target.value)} /></label>
 
         {form.businessType === 'agency' && (
           <>

@@ -199,6 +199,13 @@ export async function listProducts(req, res) {
   if (city) filter['location.city'] = new RegExp(escapeRegex(String(city).trim()), 'i');
   if (suburb) filter['location.suburb'] = new RegExp(escapeRegex(String(suburb).trim()), 'i');
   if (bedrooms !== undefined && bedrooms !== '') filter.bedrooms = { $gte: Number(bedrooms) };
+  if (req.query.bathrooms !== undefined && req.query.bathrooms !== '') {
+    filter.bathrooms = { $gte: Number(req.query.bathrooms) };
+  }
+  if (!isAdmin) {
+    const notExpired = { $or: [{ expiresAt: null }, { expiresAt: { $exists: false } }, { expiresAt: { $gt: new Date() } }] };
+    filter.$and = [...(filter.$and || []), notExpired];
+  }
   if (featured === 'true') filter.isFeatured = true;
   if (flash === 'true') filter.isFlashDeal = true;
   if (boosted === 'true') filter.isBoosted = true;
@@ -268,11 +275,15 @@ export async function getProduct(req, res) {
     .populate('category', 'name slug')
     .populate('vendor', 'shopName slug badge rating logo coverImage city region about reviewCount soldCount phone email whatsapp');
   if (!product) throw ApiError.notFound('Product not found');
+  if (!isAdmin && !isOwner && product.expiresAt && product.expiresAt.getTime() < Date.now()) {
+    throw ApiError.notFound('Product not found');
+  }
 
   const related = await Product.find({
     category: product.category?._id,
     _id: { $ne: product._id },
     status: 'active',
+    $or: [{ expiresAt: null }, { expiresAt: { $exists: false } }, { expiresAt: { $gt: new Date() } }],
   })
     .select('-costPrice')
     .populate('vendor', 'shopName slug badge')
@@ -287,9 +298,47 @@ export async function listBrands(_req, res) {
   res.json({ brands: brands.sort() });
 }
 
+export async function listMapPins(req, res) {
+  const { listingType, region, city, suburb } = req.query;
+  const filter = {
+    status: 'active',
+    'location.lat': { $ne: null, $exists: true },
+    'location.lng': { $ne: null, $exists: true },
+    $and: [{ $or: [{ expiresAt: null }, { expiresAt: { $exists: false } }, { expiresAt: { $gt: new Date() } }] }],
+  };
+  if (listingType) filter.listingType = listingType;
+  if (region) filter['location.region'] = new RegExp(`^${escapeRegex(String(region).trim())}$`, 'i');
+  if (city) filter['location.city'] = new RegExp(escapeRegex(String(city).trim()), 'i');
+  if (suburb) filter['location.suburb'] = new RegExp(escapeRegex(String(suburb).trim()), 'i');
+  const products = await Product.find(filter)
+    .select('name slug price listingType bedrooms bathrooms images location priceOnCall pricePeriod')
+    .limit(200)
+    .sort({ isBoosted: -1, createdAt: -1 });
+  res.json({ products, total: products.length });
+}
+
+export async function expireListings() {
+  const r = await Product.updateMany(
+    { status: 'active', expiresAt: { $lte: new Date() } },
+    { $set: { status: 'archived' } }
+  );
+  return r.modifiedCount;
+}
+
+function applyDefaultExpiry(payload, settings) {
+  const existing = payload.expiresAt ? new Date(payload.expiresAt) : null;
+  if (existing && !Number.isNaN(existing.getTime())) {
+    payload.expiresAt = existing;
+    return;
+  }
+  const days = Number(settings.marketplace?.listingExpiryDays) || 90;
+  payload.expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+}
+
 export async function createProduct(req, res) {
   const settings = await getSettings();
   const payload = normalizePropertyFields({ ...req.body });
+  applyDefaultExpiry(payload, settings);
   delete payload.slug;
   delete payload.soldCount;
   delete payload.isBoosted;

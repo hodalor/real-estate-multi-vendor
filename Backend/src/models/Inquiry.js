@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 /** Viewing appointment / inquiry statuses — owners accept or decline availability. */
 export const INQUIRY_STATUSES = [
   'pending',
+  'proposed',
   'accepted',
   'declined',
   'completed',

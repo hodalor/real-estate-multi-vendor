@@ -220,7 +220,7 @@ export default function VendorShop() {
           </div>
         )}
 
-        <p className="vp-back"><Link to="/shop">← Continue shopping</Link></p>
+        <p className="vp-back"><Link to="/listings">← Continue browsing</Link></p>
       </div>
     </div>
   );

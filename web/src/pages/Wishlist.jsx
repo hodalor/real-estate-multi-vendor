@@ -32,7 +32,7 @@ export default function Wishlist() {
           <Heart size={36} />
           <strong>No saved homes</strong>
           <p>Tap Saved on a property to keep it here.</p>
-          <Link to="/shop" className="btn btn-primary">Browse properties</Link>
+          <Link to="/listings" className="btn btn-primary">Browse listings</Link>
         </div>
       ) : (
         <div className="product-grid">

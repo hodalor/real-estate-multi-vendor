@@ -198,7 +198,7 @@ function ContentTab({ value, onChange }) {
             <select value={a.icon} onChange={(e) => ann.set(i, { icon: e.target.value })}>
               {ANNOUNCEMENT_ICONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
-            <input value={a.text} maxLength={90} placeholder="e.g. Free delivery on orders above GH₵1,500" onChange={(e) => ann.set(i, { text: e.target.value })} />
+            <input value={a.text} maxLength={90} placeholder="e.g. Verified listings from home owners and agencies" onChange={(e) => ann.set(i, { text: e.target.value })} />
             <ListControls index={i} length={value.announcements.length} onMove={ann.move} onRemove={ann.remove} />
           </div>
         ))}
@@ -311,7 +311,7 @@ function HomepageTab({ content, store, onContent, onStore }) {
             type="button"
             className="btn btn-outline btn-sm"
             disabled={banners.length >= 12}
-            onClick={() => list.add({ image: '', title: '', subtitle: '', ctaLabel: 'Shop now', link: '/shop', enabled: true })}
+            onClick={() => list.add({ image: '', title: '', subtitle: '', ctaLabel: 'Browse homes', link: '/listings', enabled: true })}
           >
             <Plus size={15} /> Add banner
           </button>
@@ -349,7 +349,7 @@ function HomepageTab({ content, store, onContent, onStore }) {
             </div>
             <div className="form-row">
               <Field label="Button label"><input value={b.ctaLabel || ''} onChange={(e) => list.set(i, { ctaLabel: e.target.value })} /></Field>
-              <Field label="Link" hint="(path or URL)"><input value={b.link || ''} placeholder="/shop or /p/product-slug" onChange={(e) => list.set(i, { link: e.target.value })} /></Field>
+              <Field label="Link" hint="(path or URL)"><input value={b.link || ''} placeholder="/listings or /listing/slug" onChange={(e) => list.set(i, { link: e.target.value })} /></Field>
             </div>
           </div>
         ))}
@@ -570,6 +570,15 @@ function MarketplaceTab({ value, onChange }) {
           <input type="checkbox" checked={value.requireProductApproval !== false} onChange={(e) => set({ requireProductApproval: e.target.checked })} />
           <span>Require listing approval before properties go public</span>
         </label>
+        <Field label="Default listing lifetime (days)" hint="Used when a lister does not pick 30 / 60 / 90">
+          <input
+            type="number"
+            min="7"
+            max="365"
+            value={value.listingExpiryDays ?? 90}
+            onChange={(e) => set({ listingExpiryDays: Number(e.target.value) || 90 })}
+          />
+        </Field>
         <label className="toggle">
           <input type="checkbox" checked={value.autoVerifiedBadgeOnApproval !== false} onChange={(e) => set({ autoVerifiedBadgeOnApproval: e.target.checked })} />
           <span>Auto-grant verified badge when KYC is approved</span>

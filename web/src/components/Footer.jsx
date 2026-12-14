@@ -7,7 +7,6 @@ export default function Footer() {
   const { settings, logo } = useSettings();
   const { branding, content } = settings;
   const f = content.footer || {};
-  const methods = settings.payments.methods || [];
 
   return (
     <footer className="footer">
@@ -18,22 +17,18 @@ export default function Footer() {
             <span>{branding.siteName}</span>
           </Link>
           <p>{f.about || branding.tagline}</p>
-          {methods.length > 0 && (
-            <div className="pay-badges">
-              {methods.map((m) => <span key={m.key}>{m.label}</span>)}
-            </div>
-          )}
         </div>
         <div>
           <h4>Browse</h4>
           {categories.slice(0, 6).map((c) => (
-            <Link key={c._id} to={`/c/${c.slug}`}>{c.name}</Link>
+            <Link key={c._id} to={`/type/${c.slug}`}>{c.name}</Link>
           ))}
-          <Link to="/shop">All properties</Link>
+          <Link to="/listings">All listings</Link>
+          <Link to="/map">Map</Link>
         </div>
         <div>
           <h4>Help</h4>
-          <Link to="/account">My inquiries</Link>
+          <Link to="/account">My viewings</Link>
           <Link to="/sell">List a property</Link>
           {content.pages?.map((p) => (
             <Link key={p.slug} to={`/pages/${p.slug}`}>{p.title}</Link>

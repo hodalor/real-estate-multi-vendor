@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api, uploadFiles } from '../../lib/api';
-import { formatPrice, FALLBACK_IMG, listingTypeLabel, GHANA_REGIONS } from '../../lib/format';
+import { formatPrice, FALLBACK_IMG, listingTypeLabel } from '../../lib/format';
 import { DEFAULT_PROPERTY_FEATURES } from '../../lib/propertyFeatures';
 import { useCategories } from '../../lib/useCategories';
+import LocationFields from '../../components/LocationFields';
 
 const empty = {
   name: '',
@@ -57,6 +58,7 @@ const empty = {
   seo: { title: '', description: '', keywords: '', canonicalUrl: '', ogImage: '' },
   privateNote: '',
   specs: [],
+  expiryDays: '90',
 };
 
 const PROPERTY_LABELS = [
@@ -226,6 +228,9 @@ export default function SellerProducts() {
       specs: Array.isArray(p.specs) && p.specs.length
         ? p.specs.map((s) => ({ key: s.key || '', value: s.value || '' }))
         : [],
+      expiryDays: p.expiresAt
+        ? String(Math.max(1, Math.round((new Date(p.expiresAt).getTime() - Date.now()) / 86400000)))
+        : '90',
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -292,6 +297,9 @@ export default function SellerProducts() {
       privateNote: form.privateNote,
       specs: (form.specs || []).filter((s) => s.key?.trim() && s.value?.trim()),
       stock: 1,
+      expiresAt: form.expiryDays
+        ? new Date(Date.now() + Number(form.expiryDays) * 86400000).toISOString()
+        : undefined,
     };
     try {
       if (editingId) {
@@ -379,6 +387,13 @@ export default function SellerProducts() {
                 <option value="under_offer">Under offer</option>
                 <option value="sold">Sold</option>
                 <option value="rented">Rented</option>
+              </select>
+            </label>
+            <label>Listing live for
+              <select value={form.expiryDays} onChange={set('expiryDays')}>
+                <option value="30">30 days</option>
+                <option value="60">60 days</option>
+                <option value="90">90 days</option>
               </select>
             </label>
           </div>
@@ -497,14 +512,15 @@ export default function SellerProducts() {
 
         <section className="property-section">
           <h4>Location</h4>
+          <LocationFields
+            required
+            showSuburb
+            region={form.region}
+            city={form.city}
+            suburb={form.suburb}
+            onChange={({ region, city, suburb }) => setForm((f) => ({ ...f, region, city, suburb }))}
+          />
           <div className="form-row">
-            <label>Region
-              <select value={form.region} onChange={set('region')}>
-                {GHANA_REGIONS.map((r) => <option key={r}>{r}</option>)}
-              </select>
-            </label>
-            <label>City<input value={form.city} onChange={set('city')} /></label>
-            <label>Suburb<input value={form.suburb} onChange={set('suburb')} /></label>
             <label>ZIP / postal<input value={form.zip} onChange={set('zip')} /></label>
           </div>
           <div className="form-row">

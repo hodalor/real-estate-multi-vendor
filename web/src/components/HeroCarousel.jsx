@@ -38,10 +38,10 @@ export default function HeroCarousel({ carousel, fallback }) {
           </h1>
           <p>{fallback.subtitle}</p>
           <div className="hero-cta">
-            <Link to="/shop" className="btn btn-primary btn-lg">
-              Shop now <ArrowRight size={18} />
+            <Link to="/listings" className="btn btn-primary btn-lg">
+              Browse listings <ArrowRight size={18} />
             </Link>
-            <Link to="/shop?flash=true" className="btn btn-ghost-light btn-lg">Today's deals</Link>
+            <Link to="/listings?featured=true" className="btn btn-ghost-light btn-lg">Featured homes</Link>
           </div>
         </div>
         <div className="hero-visual">

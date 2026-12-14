@@ -1,18 +1,14 @@
 import { useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Toast from './components/Toast';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
-import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
 import { Login, Register, ForgotPassword, ResetPassword, VerifyEmail } from './pages/Auth';
 import Account from './pages/Account';
 import Wishlist from './pages/Wishlist';
-import OrderDetail from './pages/OrderDetail';
-import PaymentCallback from './pages/PaymentCallback';
 import { FaqPage, PolicyPage } from './pages/ContentPage';
 import NotFound from './pages/NotFound';
 import Sell from './pages/Sell';
@@ -21,9 +17,10 @@ import SellerLayout from './pages/seller/SellerLayout';
 import SellerDashboard from './pages/seller/SellerDashboard';
 import SellerProducts from './pages/seller/SellerProducts';
 import SellerOrders from './pages/seller/SellerOrders';
-import SellerFinance from './pages/seller/SellerFinance';
 import SellerBoosts from './pages/seller/SellerBoosts';
 import SellerProfile from './pages/seller/SellerProfile';
+import MapBrowse from './pages/MapBrowse';
+import Compare from './pages/Compare';
 import { useAuth } from './context/AuthContext';
 import { useSettings } from './context/SettingsContext';
 
@@ -33,6 +30,18 @@ function RequireAuth({ children }) {
   if (!ready) return <div className="page-loader" />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return children;
+}
+
+function LegacyListingRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={`/listing/${slug}`} replace />;
+}
+
+function LegacyTypeRedirect() {
+  const { slug } = useParams();
+  const [params] = useSearchParams();
+  const q = params.toString();
+  return <Navigate to={`/type/${slug}${q ? `?${q}` : ''}`} replace />;
 }
 
 export default function App() {
@@ -64,21 +73,26 @@ export default function App() {
       <main className="main">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/shop" element={<Shop />} />
-          <Route path="/c/:slug" element={<Shop />} />
-          <Route path="/p/:slug" element={<ProductDetail />} />
+          <Route path="/listings" element={<Shop />} />
+          <Route path="/type/:slug" element={<Shop />} />
+          <Route path="/listing/:slug" element={<ProductDetail />} />
+          <Route path="/map" element={<MapBrowse />} />
+          <Route path="/compare" element={<Compare />} />
+          <Route path="/shop" element={<Navigate to="/listings" replace />} />
+          <Route path="/c/:slug" element={<LegacyTypeRedirect />} />
+          <Route path="/p/:slug" element={<LegacyListingRedirect />} />
+          <Route path="/cart" element={<Navigate to="/wishlist" replace />} />
+          <Route path="/checkout" element={<Navigate to="/listings" replace />} />
           <Route path="/vendors/:slug" element={<VendorShop />} />
           <Route path="/sell" element={<Sell />} />
           <Route path="/seller" element={<RequireAuth><SellerLayout /></RequireAuth>}>
             <Route index element={<SellerDashboard />} />
             <Route path="products" element={<SellerProducts />} />
-            <Route path="orders" element={<SellerOrders />} />
-            <Route path="finance" element={<SellerFinance />} />
+            <Route path="viewings" element={<SellerOrders />} />
+            <Route path="orders" element={<Navigate to="/seller/viewings" replace />} />
             <Route path="boosts" element={<SellerBoosts />} />
             <Route path="profile" element={<SellerProfile />} />
           </Route>
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -86,8 +100,6 @@ export default function App() {
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
           <Route path="/wishlist" element={<RequireAuth><Wishlist /></RequireAuth>} />
-          <Route path="/orders/:id" element={<RequireAuth><OrderDetail /></RequireAuth>} />
-          <Route path="/payment/callback" element={<RequireAuth><PaymentCallback /></RequireAuth>} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/pages/:slug" element={<PolicyPage />} />
           <Route path="*" element={<NotFound />} />
@@ -95,7 +107,7 @@ export default function App() {
       </main>
       <Footer />
       <Toast />
-      {settings.apps?.maintenanceMode && pathname !== '/checkout' && (
+      {settings.apps?.maintenanceMode && (
         <div className="maintenance-banner">{settings.apps.maintenanceMessage}</div>
       )}
     </div>

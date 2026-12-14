@@ -39,7 +39,7 @@ class _ShellState extends State<Shell> {
           destinations: [
             const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
             const NavigationDestination(
-                icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view_rounded), label: 'Categories'),
+                icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view_rounded), label: 'Types'),
             NavigationDestination(
               icon: Badge(isLabelVisible: count > 0, label: Text('$count'), child: const Icon(Icons.favorite_outline_rounded)),
               selectedIcon: Badge(isLabelVisible: count > 0, label: Text('$count'), child: const Icon(Icons.favorite_rounded)),

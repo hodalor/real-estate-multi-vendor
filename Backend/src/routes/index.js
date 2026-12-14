@@ -18,9 +18,12 @@ import * as staff from '../controllers/staffController.js';
 import * as wishlist from '../controllers/wishlistController.js';
 import * as returns from '../controllers/returnController.js';
 import * as inquiries from '../controllers/inquiryController.js';
+import * as reports from '../controllers/reportController.js';
+import * as savedSearches from '../controllers/savedSearchController.js';
 import * as cron from '../controllers/cronController.js';
 import { uploadImages, uploadMiddleware } from '../controllers/uploadController.js';
 import { env } from '../config/env.js';
+import { GHANA_REGIONS, GHANA_CITIES } from '../data/ghanaLocations.js';
 
 const router = Router();
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
@@ -47,9 +50,12 @@ router.post('/cron/run', cron.cronAuth, cron.runAll);
 router.post('/cron/payments', cron.cronAuth, cron.runPayments);
 router.post('/cron/sla', cron.cronAuth, cron.runSla);
 router.post('/cron/boosts', cron.cronAuth, cron.runBoosts);
+router.post('/cron/listings', cron.cronAuth, cron.runListings);
+router.post('/cron/alerts', cron.cronAuth, cron.runAlerts);
 
 // Store configuration
 router.get('/settings', settings.publicSettings);
+router.get('/locations/ghana', (_req, res) => res.json({ regions: GHANA_REGIONS, cities: GHANA_CITIES }));
 
 // Auth
 router.post('/auth/register', authLimiter, auth.register);
@@ -69,6 +75,7 @@ router.get('/categories', optionalAuth, categories.listCategories);
 router.get('/categories/:idOrSlug', categories.getCategory);
 router.post('/categories/propose', protect, categories.proposeCategory);
 router.get('/products', optionalAuth, products.listProducts);
+router.get('/products/map', optionalAuth, products.listMapPins);
 router.get('/products/brands', products.listBrands);
 router.get('/products/features', products.listPropertyFeatures);
 router.get('/products/:idOrSlug', optionalAuth, products.getProduct);
@@ -101,6 +108,11 @@ router.post('/orders/:orderId/returns', protect, returns.openReturn);
 router.get('/returns/mine', protect, returns.myReturns);
 router.post('/inquiries', protect, inquiries.createInquiry);
 router.get('/inquiries/mine', protect, inquiries.myInquiries);
+router.patch('/inquiries/:id', protect, inquiries.customerRespondInquiry);
+router.post('/reports', protect, reports.createReport);
+router.get('/saved-searches', protect, savedSearches.listSavedSearches);
+router.post('/saved-searches', protect, savedSearches.createSavedSearch);
+router.delete('/saved-searches/:id', protect, savedSearches.deleteSavedSearch);
 router.get('/wishlist', protect, wishlist.listWishlist);
 router.post('/wishlist/:productId', protect, wishlist.addWishlist);
 router.delete('/wishlist/:productId', protect, wishlist.removeWishlist);
@@ -197,6 +209,8 @@ a.patch('/payouts/:id', requirePermission('payouts.manage'), vendors.adminProces
 a.get('/boosts', requirePermission('boosts.view', 'boosts.manage'), boosts.adminListBoosts);
 a.post('/boosts/:id/review', requirePermission('boosts.manage'), boosts.adminReviewBoost);
 a.get('/inquiries', requirePermission('customers.view', 'vendors.view', 'orders.view'), inquiries.adminListInquiries);
+a.get('/reports', requirePermission('moderation.products', 'products.manage', 'moderation.view_all'), reports.adminListReports);
+a.patch('/reports/:id', requirePermission('moderation.products', 'products.manage'), reports.adminReviewReport);
 router.use('/admin', a);
 
 export default router;

@@ -36,6 +36,7 @@ export const env = {
   email: {
     resendApiKey: process.env.RESEND_API_KEY || '',
     from: process.env.EMAIL_FROM || 'NovaHomes <noreply@novahomes.com>',
+    support: process.env.SUPPORT_EMAIL || process.env.ADMIN_EMAIL || '',
   },
   sms: {
     hubtelClientId: process.env.HUBTEL_CLIENT_ID || '',

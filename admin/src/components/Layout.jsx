@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Package, FolderTree, CalendarCheck, LogOut, Menu, ExternalLink,
-  Store, ShieldCheck, UserCog, Settings,
+  Store, ShieldCheck, UserCog, Settings, Flag,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { NAV_PERMISSIONS, STAFF_ROLE_LABELS, canAny } from '../lib/permissions';
@@ -12,6 +12,7 @@ const NAV = [
   { to: '/viewings', label: 'Viewings', icon: CalendarCheck },
   { to: '/vendors', label: 'Listers', icon: Store },
   { to: '/moderation', label: 'Moderation', icon: ShieldCheck },
+  { to: '/reports', label: 'Reports', icon: Flag },
   { to: '/products', label: 'Properties', icon: Package },
   { to: '/categories', label: 'Property types', icon: FolderTree },
   { to: '/users', label: 'Staff', icon: UserCog },

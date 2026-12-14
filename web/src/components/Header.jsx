@@ -4,6 +4,7 @@ import {
   Search, Heart, User, Menu, X, Truck, ShieldCheck, Phone, LogOut, Package, Gift, Tag, Clock, Sparkles, MapPin, Home,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useCompare } from '../context/CompareContext';
 import { useSettings } from '../context/SettingsContext';
 import { useCategories } from '../lib/useCategories';
 import CategoryIcon from './CategoryIcon';
@@ -22,6 +23,7 @@ const ICONS = {
 export default function Header() {
   const { user, logout } = useAuth();
   const { settings, logo } = useSettings();
+  const compare = useCompare();
   const categories = useCategories();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -46,7 +48,7 @@ export default function Header() {
   const submit = (e) => {
     e.preventDefault();
     setMenuOpen(false);
-    navigate(q.trim() ? `/shop?q=${encodeURIComponent(q.trim())}` : '/shop');
+    navigate(q.trim() ? `/listings?q=${encodeURIComponent(q.trim())}` : '/listings');
   };
 
   return (
@@ -87,7 +89,11 @@ export default function Header() {
           </form>
 
           <nav className="header-actions">
-            <Link to="/shop" className="header-link hide-sm">Browse</Link>
+            <Link to="/listings" className="header-link hide-sm">Browse</Link>
+            <Link to="/map" className="header-link hide-sm">Map</Link>
+            <Link to="/compare" className="header-link hide-sm">
+              Compare{compare.count ? ` (${compare.count})` : ''}
+            </Link>
             <Link to="/sell" className="header-link sell-link">List property</Link>
             {(user?.role === 'vendor' || user?.vendorProfile?.status === 'approved') && (
               <Link to="/seller" className="header-link hide-sm">Lister hub</Link>
@@ -137,13 +143,16 @@ export default function Header() {
           </div>
           <p className="drawer-title">Browse by type</p>
           {categories.map((c) => (
-            <Link key={c._id} to={`/c/${c.slug}`} className="drawer-link" onClick={() => setMenuOpen(false)}>
+            <Link key={c._id} to={`/type/${c.slug}`} className="drawer-link" onClick={() => setMenuOpen(false)}>
               <span className="drawer-icon"><CategoryIcon name={c.icon} size={18} /></span>
               {c.name}
             </Link>
           ))}
-          <Link to="/shop" className="drawer-link deals" onClick={() => setMenuOpen(false)}>
-            All properties
+          <Link to="/listings" className="drawer-link deals" onClick={() => setMenuOpen(false)}>
+            All listings
+          </Link>
+          <Link to="/map" className="drawer-link" onClick={() => setMenuOpen(false)}>
+            Map
           </Link>
           <Link to="/sell" className="drawer-link" onClick={() => setMenuOpen(false)}>
             List property

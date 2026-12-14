@@ -20,7 +20,7 @@ class Category {
 class Product {
   final String id, name, slug, description;
   final String? brand, categoryName, categorySlug, warranty, condition;
-  final String? vendorName, vendorSlug, vendorBadge;
+  final String? vendorName, vendorSlug, vendorBadge, vendorPhone, vendorWhatsapp;
   final List<String> images, highlights;
   final List<MapEntry<String, String>> specs;
   final double price, rating;
@@ -42,6 +42,8 @@ class Product {
     this.vendorName,
     this.vendorSlug,
     this.vendorBadge,
+    this.vendorPhone,
+    this.vendorWhatsapp,
     this.images = const [],
     this.highlights = const [],
     this.specs = const [],
@@ -76,6 +78,8 @@ class Product {
       vendorName: vendor is Map ? vendor['shopName'] : null,
       vendorSlug: vendor is Map ? vendor['slug'] : null,
       vendorBadge: vendor is Map ? vendor['badge'] : null,
+      vendorPhone: vendor is Map ? vendor['phone'] as String? : null,
+      vendorWhatsapp: vendor is Map ? vendor['whatsapp'] as String? : null,
       images: List<String>.from(j['images'] ?? []),
       highlights: List<String>.from(j['highlights'] ?? []),
       specs: ((j['specs'] ?? []) as List).map((s) => MapEntry<String, String>(s['key'] ?? '', s['value'] ?? '')).toList(),

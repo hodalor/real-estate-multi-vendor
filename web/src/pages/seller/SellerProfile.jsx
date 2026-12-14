@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, uploadFiles } from '../../lib/api';
+import LocationFields from '../../components/LocationFields';
 
 export default function SellerProfile() {
   const [vendor, setVendor] = useState(null);
@@ -75,6 +76,13 @@ export default function SellerProfile() {
             {vendor.coverImage && <img src={vendor.coverImage} alt="cover" />}
           </div>
         )}
+        <h3>Location</h3>
+        <LocationFields
+          region={vendor.region || 'Greater Accra'}
+          city={vendor.city || ''}
+          onChange={({ region, city }) => setVendor((x) => ({ ...x, region, city }))}
+        />
+        <label>Address<input value={vendor.address || ''} onChange={(e) => set('address', e.target.value)} /></label>
         <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
       </form>
     </div>

@@ -91,12 +91,6 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverToBoxAdapter(child: _perks()),
               const SliverToBoxAdapter(child: SectionHeader('Browse by type')),
               SliverToBoxAdapter(child: _categoryStrip()),
-              if (_combos.isNotEmpty) ...[
-                const SliverToBoxAdapter(child: SectionHeader('Promo combos', subtitle: 'Bundle deals at one price')),
-                SliverToBoxAdapter(child: _comboStrip()),
-              ],
-              if (_flash.isNotEmpty && context.watch<SettingsState>().settings.flashDeal.enabled)
-                SliverToBoxAdapter(child: _flashDeals()),
               SliverToBoxAdapter(
                 child: SectionHeader('Featured properties',
                     subtitle: 'Hand-picked by the NovaHomes team', onMore: () => _openList(title: 'Featured properties', featured: true)),

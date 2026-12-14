@@ -48,7 +48,7 @@ export default function SellerDashboard() {
 
       <div className="seller-quick">
         <Link className="btn btn-primary" to="/seller/products">Add listing</Link>
-        <Link className="btn btn-outline" to="/seller/orders">Viewing requests</Link>
+        <Link className="btn btn-outline" to="/seller/viewings">Viewing requests</Link>
         <Link className="btn btn-outline" to="/seller/profile">Profile &amp; KYC</Link>
       </div>
 
@@ -56,7 +56,7 @@ export default function SellerDashboard() {
       <div className="order-list">
         {viewings.length === 0 && <p className="muted">No pending viewing requests.</p>}
         {viewings.map((inq) => (
-          <Link key={inq._id} to="/seller/orders" className="order-row card">
+          <Link key={inq._id} to="/seller/viewings" className="order-row card">
             <strong>{inq.product?.name || 'Listing'}</strong>
             <span className="muted small">
               {inq.preferredViewingAt

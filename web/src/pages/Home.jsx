@@ -84,11 +84,11 @@ export default function Home() {
               || 'Browse verified listings from home owners and agencies across Ghana. Save favourites and inquire in one tap.'}
           </p>
           <div className="home-hero-cta">
-            <Link to="/shop" className="btn btn-primary btn-lg">Browse properties</Link>
+            <Link to="/listings" className="btn btn-primary btn-lg">Browse listings</Link>
             <Link to="/sell" className="btn btn-ghost-light btn-lg">List your property</Link>
           </div>
           {hero && (
-            <Link to={`/p/${hero.slug}`} className="muted small" style={{ color: 'rgba(255,255,255,0.7)' }}>
+            <Link to={`/listing/${hero.slug}`} className="muted small" style={{ color: 'rgba(255,255,255,0.7)' }}>
               Featured: {hero.name} · {formatPrice(hero.price, hero)}
             </Link>
           )}
@@ -115,11 +115,11 @@ export default function Home() {
       <div className="container">
         {error && <div className="alert">Couldn&apos;t load properties: {error}. Is the API running?</div>}
 
-        <Section title="Featured properties" subtitle={`Hand-picked by the ${siteName} team`} link="/shop?featured=true">
+        <Section title="Featured properties" subtitle={`Hand-picked by the ${siteName} team`} link="/listings?featured=true">
           <Grid products={featured} loading={loading} />
         </Section>
 
-        <Section title="Just listed" subtitle="Fresh homes from owners and agencies" link="/shop">
+        <Section title="Just listed" subtitle="Fresh homes from owners and agencies" link="/listings">
           <Grid products={latest} loading={loading} />
         </Section>
 
@@ -132,7 +132,7 @@ export default function Home() {
             <Link to="/sell" className="btn btn-primary btn-lg">
               <HomeIcon size={18} /> Apply to list
             </Link>
-            <Link to="/shop" className="btn btn-ghost-light btn-lg">Browse homes</Link>
+            <Link to="/listings" className="btn btn-ghost-light btn-lg">Browse homes</Link>
           </div>
         </section>
 

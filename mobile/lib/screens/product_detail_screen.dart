@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/theme.dart';
 import '../models/models.dart';
 import '../services/api.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import 'auth_screen.dart';
 import 'cart_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -220,10 +222,8 @@ class _StockLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, text) = !p.inStock
-        ? (AppColors.danger, 'Out of stock')
-        : p.lowStock
-            ? (AppColors.warning, 'Hurry, only ${p.stock} left')
-            : (AppColors.success, 'In stock, ready to ship');
+        ? (AppColors.danger, 'Unavailable')
+        : (AppColors.success, 'Available for viewing');
     return Row(children: [
       Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
       const SizedBox(width: 8),
@@ -238,9 +238,9 @@ class _Assurance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = [
-      (Icons.local_shipping_outlined, 'Free delivery above GH₵1,500'),
-      (Icons.verified_user_outlined, warranty ?? 'Warranty included'),
-      (Icons.replay_rounded, '7-day returns on eligible items'),
+      (Icons.verified_user_outlined, 'Moderated listings on NovaHomes'),
+      (Icons.event_available_outlined, warranty ?? 'Owner confirms viewing times'),
+      (Icons.chat_outlined, 'Call, WhatsApp or book a viewing'),
     ];
     return Container(
       padding: const EdgeInsets.all(16),
@@ -262,58 +262,93 @@ class _Assurance extends StatelessWidget {
   }
 }
 
+String _ghanaWa(String? phone) {
+  var n = (phone ?? '').replaceAll(RegExp(r'\D'), '');
+  if (n.startsWith('0')) n = '233${n.substring(1)}';
+  return n;
+}
+
 class _BuyBar extends StatelessWidget {
   final Product product;
   final int qty;
   final ValueChanged<int> onQty;
   const _BuyBar({required this.product, required this.qty, required this.onQty});
 
+  Future<void> _book(BuildContext context) async {
+    final auth = context.read<AuthState>();
+    if (!auth.isLoggedIn) {
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AuthScreen()));
+      if (!context.mounted || !context.read<AuthState>().isLoggedIn) return;
+    }
+    final now = DateTime.now().add(const Duration(days: 1));
+    final date = await showDatePicker(
+      context: context,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 180)),
+      initialDate: now,
+    );
+    if (date == null || !context.mounted) return;
+    final time = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 10, minute: 0));
+    if (time == null || !context.mounted) return;
+    final when = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    try {
+      await Api.instance.createInquiry(
+        productId: product.id,
+        preferredViewingAt: when.toIso8601String(),
+        phone: auth.user?.phone,
+        email: auth.user?.email,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Viewing requested. The lister will confirm.')));
+      }
+    } catch (e) {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = product;
+    final phone = p.vendorPhone;
+    final wa = _ghanaWa(p.vendorWhatsapp ?? p.vendorPhone);
     return Container(
       padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
       decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: AppColors.line))),
       child: Row(
         children: [
-          Container(
-            height: 54,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
-            child: Row(children: [
-              IconButton(onPressed: qty > 1 ? () => onQty(qty - 1) : null, icon: const Icon(Icons.remove_rounded, size: 18)),
-              Text('$qty', style: const TextStyle(fontWeight: FontWeight.w800)),
-              IconButton(onPressed: qty < p.stock ? () => onQty(qty + 1) : null, icon: const Icon(Icons.add_rounded, size: 18)),
-            ]),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.ink),
-              onPressed: p.inStock
-                  ? () {
-                      context.read<CartState>().add(p, qty);
-                      showAddedSnack(context, p.name);
-                    }
-                  : null,
-              child: Text(p.inStock ? 'Add to cart' : 'Out of stock'),
+          if (phone != null && phone.isNotEmpty)
+            IconButton.outlined(
+              onPressed: () => launchUrl(Uri.parse('tel:$phone')),
+              icon: const Icon(Icons.call_rounded),
             ),
-          ),
-          if (p.inStock) ...[
-            const SizedBox(width: 10),
-            IconButton.filled(
-              style: IconButton.styleFrom(
-                backgroundColor: AppColors.brand,
-                fixedSize: const Size(54, 54),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-              onPressed: () {
-                context.read<CartState>().add(p, qty);
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen(standalone: true)));
-              },
-              icon: const Icon(Icons.flash_on_rounded, color: Colors.white),
-              tooltip: 'Buy now',
+          if (wa.isNotEmpty) ...[
+            const SizedBox(width: 8),
+            IconButton.outlined(
+              onPressed: () => launchUrl(Uri.parse('https://wa.me/$wa'), mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.chat_rounded),
             ),
           ],
+          const SizedBox(width: 8),
+          Expanded(
+            child: FilledButton(
+              onPressed: () => _book(context),
+              child: const Text('Book viewing'),
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton.filled(
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.brand,
+              fixedSize: const Size(54, 54),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            onPressed: () {
+              context.read<CartState>().add(p, qty);
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen(standalone: true)));
+            },
+            icon: const Icon(Icons.favorite_rounded, color: Colors.white),
+            tooltip: 'Save',
+          ),
         ],
       ),
     );

@@ -7,6 +7,7 @@ const STATUS_LABELS = {
   pending: 'Awaiting your reply',
   new: 'Awaiting your reply',
   contacted: 'Awaiting your reply',
+  proposed: 'New time proposed',
   accepted: 'Accepted',
   viewing_scheduled: 'Accepted',
   declined: 'Declined',
@@ -31,6 +32,8 @@ export default function SellerOrders() {
   const [data, setData] = useState(null);
   const [busyId, setBusyId] = useState('');
   const [filter, setFilter] = useState('pending');
+  const [proposeId, setProposeId] = useState('');
+  const [proposeAt, setProposeAt] = useState('');
 
   const load = () =>
     api('/vendor/inquiries', {
@@ -50,6 +53,27 @@ export default function SellerOrders() {
         method: 'PATCH',
         body: { decision, vendorNote: note || undefined },
       });
+      await load();
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const propose = async (id) => {
+    if (!proposeAt) {
+      alert('Pick a date and time to propose');
+      return;
+    }
+    setBusyId(id);
+    try {
+      await api(`/vendor/inquiries/${id}`, {
+        method: 'PATCH',
+        body: { proposedViewingAt: proposeAt, vendorNote: 'Suggested another time' },
+      });
+      setProposeId('');
+      setProposeAt('');
       await load();
     } catch (e) {
       alert(e.message);
@@ -80,6 +104,7 @@ export default function SellerOrders() {
       <div className="chips" style={{ marginBottom: 16 }}>
         {[
           ['pending', 'Pending'],
+          ['proposed', 'Proposed'],
           ['accepted', 'Accepted'],
           ['declined', 'Declined'],
           ['', 'All'],
@@ -111,6 +136,9 @@ export default function SellerOrders() {
                 <p style={{ marginTop: 8, fontWeight: 600 }}>
                   Viewing: {formatWhen(inq.preferredViewingAt)}
                 </p>
+                {inq.proposedViewingAt && (
+                  <p className="muted small">Proposed: {formatWhen(inq.proposedViewingAt)}</p>
+                )}
                 <div className="muted small">
                   {inq.customer?.name || 'Buyer'}
                   {inq.phone ? ` · ${inq.phone}` : ''}
@@ -139,7 +167,27 @@ export default function SellerOrders() {
                     >
                       <X size={14} /> Decline
                     </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      disabled={busyId === inq._id}
+                      onClick={() => setProposeId(proposeId === inq._id ? '' : inq._id)}
+                    >
+                      Propose time
+                    </button>
                   </>
+                )}
+                {proposeId === inq._id && (
+                  <div className="form-row" style={{ width: '100%' }}>
+                    <input
+                      type="datetime-local"
+                      value={proposeAt}
+                      onChange={(e) => setProposeAt(e.target.value)}
+                    />
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => propose(inq._id)}>
+                      Send
+                    </button>
+                  </div>
                 )}
                 {status === 'accepted' && (
                   <button

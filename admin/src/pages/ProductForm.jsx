@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Plus, Trash2, X } from 'lucide-react';
 import { api, formatPrice } from '../lib/api';
 import { PageHeader, Status } from '../components/ui';
 import ImageUploader from '../components/ImageUploader';
+import LocationFields from '../components/LocationFields';
 
 const EMPTY = {
   name: '', brand: '', sku: '', category: '', vendor: '', description: '', price: '', compareAtPrice: '', costPrice: '',
@@ -201,11 +202,14 @@ export default function ProductForm() {
               <label className="field"><span>Year built</span><input type="number" min="1800" value={form.yearBuilt} onChange={set('yearBuilt')} /></label>
             </div>
             <label className="field"><span>Street address</span><input value={form.address || ''} onChange={set('address')} /></label>
-            <div className="form-row">
-              <label className="field"><span>Region</span><input value={form.location?.region || ''} onChange={(e) => setForm({ ...form, location: { ...form.location, region: e.target.value } })} /></label>
-              <label className="field"><span>City</span><input value={form.location?.city || ''} onChange={(e) => setForm({ ...form, location: { ...form.location, city: e.target.value } })} /></label>
-              <label className="field"><span>Suburb</span><input value={form.location?.suburb || ''} onChange={(e) => setForm({ ...form, location: { ...form.location, suburb: e.target.value } })} /></label>
-            </div>
+            <LocationFields
+              required
+              showSuburb
+              region={form.location?.region || 'Greater Accra'}
+              city={form.location?.city || ''}
+              suburb={form.location?.suburb || ''}
+              onChange={({ region, city, suburb }) => setForm((f) => ({ ...f, location: { ...f.location, region, city, suburb } }))}
+            />
             <label className="field"><span>Amenities <em>(comma-separated)</em></span>
               <input
                 value={Array.isArray(form.amenities) ? form.amenities.join(', ') : (form.amenities || '')}
