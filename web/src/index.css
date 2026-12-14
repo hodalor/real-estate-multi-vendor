@@ -558,6 +558,24 @@ p { margin: 0; line-height: 1.6; }
 .auth-card > p { margin: 6px 0 26px; }
 .auth-switch { text-align: center; margin-top: 22px; font-size: 14px; color: var(--text-2); }
 .auth-switch a { color: var(--brand); font-weight: 600; }
+.auth-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: -8px 0 22px; }
+.auth-step { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+.auth-step.on { color: var(--brand); border-color: var(--brand); }
+.auth-step.done { color: var(--ink); border-color: var(--ink); }
+.phone-split { display: flex; gap: 8px; }
+.phone-prefix { height: 48px; min-width: 72px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--line-2); display: grid; place-items: center; font-weight: 700; color: var(--text-2); }
+.phone-split input { flex: 1; height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-weight: 500; outline: none; }
+.phone-split input:focus { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-50); }
+.otp-input { text-align: center; letter-spacing: 0.42em; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.auth-text-btn { color: var(--brand); font-weight: 600; font-size: 14px; text-align: center; }
+.auth-text-btn:disabled { opacity: 0.5; }
+.auth-inline { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--text-3); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.auth-divider span { line-height: 1; }
+.btn-google { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+.btn-google:hover:not(:disabled) { border-color: var(--text-3); background: var(--line-2); }
+#recaptcha-container { min-height: 0; }
 
 /* ---------- Account & orders ---------- */
 .account { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: start; padding-top: 28px; }

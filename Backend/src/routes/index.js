@@ -28,6 +28,7 @@ import { GHANA_REGIONS, GHANA_CITIES } from '../data/ghanaLocations.js';
 
 const router = Router();
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
+const otpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
 const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: true, legacyHeaders: false });
 
 router.get('/health', (_req, res) =>
@@ -40,6 +41,7 @@ router.get('/health', (_req, res) =>
     sms: Boolean(env.sms.hubtelClientId),
     gcs: Boolean(env.gcs.bucket),
     fcm: Boolean(env.fcmServerKey),
+    firebase: Boolean(env.firebase.webApiKey),
     cron: Boolean(env.cronSecret),
     sentry: Boolean(env.sentryDsn),
     chat: true,
@@ -61,6 +63,9 @@ router.get('/locations/ghana', (_req, res) => res.json({ regions: GHANA_REGIONS,
 
 // Auth
 router.post('/auth/register', authLimiter, auth.register);
+router.post('/auth/otp/send', otpLimiter, auth.sendOtp);
+router.post('/auth/otp/verify', otpLimiter, auth.verifyOtp);
+router.post('/auth/firebase', authLimiter, auth.firebaseAuth);
 router.post('/auth/login', authLimiter, auth.login);
 router.post('/auth/admin/login', authLimiter, auth.adminLogin);
 router.post('/auth/forgot-password', authLimiter, auth.forgotPassword);

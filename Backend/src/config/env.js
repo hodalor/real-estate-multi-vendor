@@ -44,4 +44,8 @@ export const env = {
     senderId: process.env.HUBTEL_SENDER_ID || 'NovaHomes',
   },
   fcmServerKey: process.env.FCM_SERVER_KEY || '',
+  firebase: {
+    webApiKey: process.env.FIREBASE_WEB_API_KEY || '',
+    projectId: process.env.FIREBASE_PROJECT_ID || '',
+  },
 };

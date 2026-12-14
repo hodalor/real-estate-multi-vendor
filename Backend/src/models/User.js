@@ -24,6 +24,9 @@ const userSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     phone: { type: String, trim: true },
+    phoneVerified: { type: Boolean, default: false },
+    firebaseUid: { type: String, trim: true, unique: true, sparse: true },
+    authProviders: { type: [{ type: String, enum: ['password', 'phone', 'google', 'email'] }], default: ['password'] },
     password: { type: String, required: true, minlength: 4, select: false },
     role: { type: String, enum: ['customer', 'vendor', 'admin'], default: 'customer' },
     staffRole: {
@@ -49,6 +52,16 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+userSchema.index(
+  { phone: 1 },
+  { unique: true, partialFilterExpression: { phone: { $type: 'string', $gt: '' } } }
+);
+
+userSchema.pre('validate', function () {
+  if (!this.phone) this.phone = undefined;
+  if (!this.firebaseUid) this.firebaseUid = undefined;
+});
 
 userSchema.pre('save', async function () {
   if (this.role === 'admin' && !this.staffRole) {

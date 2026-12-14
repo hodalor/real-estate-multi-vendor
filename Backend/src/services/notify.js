@@ -81,6 +81,22 @@ export const notify = {
   sms: sendHubtelSms,
   push: sendFcm,
 
+  async signupOtpEmail(email, code) {
+    return sendResendEmail({
+      to: email,
+      subject: `${code} is your NovaHomes code`,
+      text: `Your NovaHomes verification code is ${code}. It expires in 10 minutes. If you did not request this, ignore this email.`,
+      html: `<p>Your NovaHomes verification code is <strong style="font-size:22px;letter-spacing:4px">${code}</strong></p><p>It expires in 10 minutes. If you did not request this, you can ignore this email.</p>`,
+    });
+  },
+
+  async signupOtpSms(phone, code) {
+    return sendHubtelSms({
+      to: phone,
+      message: `NovaHomes code: ${code}. Expires in 10 minutes.`,
+    });
+  },
+
   async orderPaid(user, order) {
     await Promise.all([
       sendResendEmail({

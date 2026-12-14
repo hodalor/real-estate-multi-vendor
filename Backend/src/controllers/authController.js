@@ -5,22 +5,175 @@ import { ApiError } from '../utils/ApiError.js';
 import { effectivePermissions, permissionCatalog } from '../constants/permissions.js';
 import { notify } from '../services/notify.js';
 import { env } from '../config/env.js';
+import { isGhanaMobile, normalizeEmail, toE164Ghana } from '../utils/phone.js';
+import { issueOtp, consumeOtp } from '../services/otp.js';
+import { readSignupProof, verifyFirebaseIdToken } from '../services/firebaseAuth.js';
+
+function uniqueProviders(list) {
+  return [...new Set((list || []).filter(Boolean))];
+}
+
+async function assertContactFree({ email, phone, firebaseUid }) {
+  if (email) {
+    const exists = await User.findOne({ email: normalizeEmail(email) });
+    if (exists) throw new ApiError(409, 'An account with this email already exists. Sign in instead.');
+  }
+  if (phone) {
+    const exists = await User.findOne({ phone });
+    if (exists) throw new ApiError(409, 'An account with this phone already exists. Sign in instead.');
+  }
+  if (firebaseUid) {
+    const exists = await User.findOne({ firebaseUid });
+    if (exists) throw new ApiError(409, 'This Google or phone login is already linked to an account.');
+  }
+}
+
+export async function sendOtp(req, res) {
+  const channel = req.body.channel === 'email' ? 'email' : 'phone';
+  const email = normalizeEmail(req.body.email);
+  const phone = toE164Ghana(req.body.phone);
+  if (channel === 'email') {
+    const exists = await User.findOne({ email });
+    if (exists) throw new ApiError(409, 'An account with this email already exists. Sign in instead.');
+  } else {
+    const exists = await User.findOne({ phone });
+    if (exists) throw new ApiError(409, 'An account with this phone already exists. Sign in instead.');
+  }
+  const result = await issueOtp({ channel, email, phone });
+  res.json(result);
+}
+
+export async function verifyOtp(req, res) {
+  const channel = req.body.channel === 'email' ? 'email' : 'phone';
+  const result = await consumeOtp({
+    channel,
+    email: req.body.email,
+    phone: req.body.phone,
+    code: req.body.code,
+  });
+  res.json(result);
+}
+
+export async function firebaseAuth(req, res) {
+  const fb = await verifyFirebaseIdToken(req.body.idToken);
+  let user =
+    (fb.uid && (await User.findOne({ firebaseUid: fb.uid }))) ||
+    (fb.email && (await User.findOne({ email: fb.email }))) ||
+    (fb.phoneNumber && (await User.findOne({ phone: fb.phoneNumber })));
+
+  if (user) {
+    if (!user.isActive) throw ApiError.forbidden('This account has been disabled');
+    if (fb.uid && !user.firebaseUid) user.firebaseUid = fb.uid;
+    if (fb.phoneNumber && !user.phone) user.phone = fb.phoneNumber;
+    if (fb.phoneNumber) user.phoneVerified = true;
+    if (fb.emailVerified) user.emailVerified = true;
+    const extra = [];
+    if (fb.providers.includes('google.com')) extra.push('google');
+    if (fb.phoneNumber || fb.providers.includes('phone')) extra.push('phone');
+    user.authProviders = uniqueProviders([...(user.authProviders || []), ...extra]);
+    user.lastLoginAt = new Date();
+    await user.save();
+    return res.json({ user, token: signToken(user) });
+  }
+
+  res.json({
+    needsProfile: true,
+    profile: {
+      email: fb.email || '',
+      name: fb.name || '',
+      phone: fb.phoneNumber || '',
+      picture: fb.picture || '',
+      emailVerified: fb.emailVerified,
+      phoneVerified: Boolean(fb.phoneNumber),
+    },
+  });
+}
 
 export async function register(req, res) {
-  const { name, email, password, phone } = req.body;
-  if (!name || !email || !password) throw ApiError.badRequest('Name, email and password are required');
-  if (password.length < 4) throw ApiError.badRequest('Password must be at least 4 characters');
+  const method = ['phone', 'email', 'google'].includes(req.body.method) ? req.body.method : '';
+  const name = String(req.body.name || '').trim();
+  if (!name) throw ApiError.badRequest('Name is required');
+  if (!method) throw ApiError.badRequest('Verify your phone or email before creating an account');
 
-  const exists = await User.findOne({ email: email.toLowerCase() });
-  if (exists) throw new ApiError(409, 'An account with this email already exists');
+  let resolvedEmail = normalizeEmail(req.body.email);
+  let resolvedPhone = req.body.phone ? toE164Ghana(req.body.phone) : '';
+  let emailVerified = false;
+  let phoneVerified = false;
+  let firebaseUid;
+  const providers = ['password'];
 
-  const user = await User.create({ name, email, password, phone, role: 'customer' });
-  const verifyRaw = user.createEmailVerifyToken();
-  await user.save();
-  const verifyUrl = `${env.webUrl}/verify-email?token=${verifyRaw}`;
-  await notify.emailVerification(user, verifyUrl).catch(() => {});
+  if (req.body.firebaseIdToken) {
+    const fb = await verifyFirebaseIdToken(req.body.firebaseIdToken);
+    firebaseUid = fb.uid;
+    if (fb.phoneNumber) {
+      phoneVerified = true;
+      resolvedPhone = fb.phoneNumber;
+      providers.push('phone');
+    }
+    if (method === 'google') {
+      if (!fb.email) throw ApiError.badRequest('Google did not return an email address');
+      resolvedEmail = fb.email;
+      emailVerified = fb.emailVerified;
+      providers.push('google');
+      if (fb.name && name === fb.name) {
+        /* keep submitted name */
+      }
+    } else if (method === 'phone' && !fb.phoneNumber) {
+      throw ApiError.badRequest('Phone verification failed. Request a new code.');
+    }
+  } else if (req.body.verificationToken) {
+    const proof = readSignupProof(req.body.verificationToken);
+    if (proof.channel === 'email') {
+      resolvedEmail = proof.email;
+      emailVerified = true;
+      providers.push('email');
+    } else if (proof.channel === 'phone') {
+      resolvedPhone = proof.phone;
+      phoneVerified = true;
+      providers.push('phone');
+    }
+  } else {
+    throw ApiError.badRequest('Verify your phone or email before creating an account');
+  }
 
-  res.status(201).json({ user, token: signToken(user), message: 'Account created. Check your email to verify.' });
+  if (method === 'phone' && !phoneVerified) throw ApiError.badRequest('Verify your phone number first');
+  if (method === 'email' && !emailVerified) throw ApiError.badRequest('Verify your email first');
+  if (!resolvedEmail) throw ApiError.badRequest('Email is required');
+  if (resolvedPhone && !isGhanaMobile(resolvedPhone) && method !== 'google') {
+    throw ApiError.badRequest('Enter a valid Ghana phone number');
+  }
+
+  let password = req.body.password;
+  if (method === 'google' && (!password || String(password).length < 4)) {
+    password = crypto.randomBytes(24).toString('base64url');
+  }
+  if (!password || String(password).length < 4) throw ApiError.badRequest('Password must be at least 4 characters');
+
+  await assertContactFree({ email: resolvedEmail, phone: resolvedPhone, firebaseUid });
+
+  const user = await User.create({
+    name,
+    email: resolvedEmail,
+    password,
+    phone: resolvedPhone || undefined,
+    role: 'customer',
+    emailVerified,
+    phoneVerified,
+    firebaseUid,
+    authProviders: uniqueProviders(providers),
+  });
+
+  if (!emailVerified) {
+    const verifyRaw = user.createEmailVerifyToken();
+    await user.save();
+    await notify.emailVerification(user, `${env.webUrl}/verify-email?token=${verifyRaw}`).catch(() => {});
+  }
+
+  res.status(201).json({
+    user,
+    token: signToken(user),
+    message: emailVerified ? 'Account created.' : 'Account created. Check your email to verify.',
+  });
 }
 
 async function authenticate(email, password) {

@@ -35,6 +35,14 @@ export function AuthProvider({ children }) {
       ready,
       refresh,
       login: (email, password) => api('/auth/login', { method: 'POST', body: { email, password } }).then(handleAuth),
+      loginWithFirebase: (idToken) =>
+        api('/auth/firebase', { method: 'POST', body: { idToken } }).then((d) => {
+          if (d.token && d.user) {
+            handleAuth(d);
+            return { needsProfile: false, user: d.user };
+          }
+          return d;
+        }),
       register: (data) => api('/auth/register', { method: 'POST', body: data }).then(handleAuth),
       updateProfile: (data) => api('/auth/me', { method: 'PATCH', body: data }).then((d) => setUser(d.user)),
       logout: () => {
