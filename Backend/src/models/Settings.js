@@ -47,9 +47,34 @@ export const DEFAULT_SETTINGS = {
         'Browse apartments, houses, land and commercial spaces from verified home owners and agencies — inquire directly and schedule viewings.',
     },
     heroCarousel: {
-      heightPx: 420,
-      intervalMs: 5000,
-      banners: [],
+      heightPx: 560,
+      intervalMs: 5500,
+      banners: [
+        {
+          image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1920&h=720&q=80',
+          title: 'Homes that feel like a statement',
+          subtitle: 'Villas and gated estates across Greater Accra — sale and rent.',
+          ctaLabel: 'Browse listings',
+          link: '/listings?listingType=sale',
+          enabled: true,
+        },
+        {
+          image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&h=720&q=80',
+          title: 'City apartments, ready to view',
+          subtitle: 'East Legon, Airport, Cantonments and Kumasi — book a viewing today.',
+          ctaLabel: 'For rent',
+          link: '/listings?listingType=rent',
+          enabled: true,
+        },
+        {
+          image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&h=720&q=80',
+          title: 'List with NovaHomes',
+          subtitle: 'Home owners and agencies go live after a short review.',
+          ctaLabel: 'List a property',
+          link: '/sell',
+          enabled: true,
+        },
+      ],
     },
     footer: {
       about:

@@ -24,6 +24,98 @@ const ANNOUNCEMENT_ICONS = [
 
 const ONLINE = ['mobile_money', 'card'];
 
+/** Artwork size designers should export. Displayed height on the site is separate (heightPx). */
+export const HERO_BANNER_SPEC = {
+  width: 1920,
+  height: 720,
+  ratio: '8:3',
+  maxKb: 500,
+  format: 'JPG or WebP',
+};
+
+function HeroBannerPanel({ content, onContent }) {
+  const carousel = content.heroCarousel || { heightPx: 560, intervalMs: 5500, banners: [] };
+  const banners = carousel.banners || [];
+  const list = useList(banners, (v) => onContent({ ...content, heroCarousel: { ...carousel, banners: v } }));
+  const setCarousel = (patch) => onContent({ ...content, heroCarousel: { ...carousel, ...patch } });
+  const num = (v) => (v === '' ? '' : Number(v));
+  const spec = HERO_BANNER_SPEC;
+
+  return (
+    <section className="panel">
+      <div className="panel-head">
+        <div>
+          <h3>Homepage hero carousel</h3>
+          <p className="muted small">
+            Banners rotate on the public homepage. Upload, reorder, hide, or delete any slide.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-outline btn-sm"
+          disabled={banners.length >= 12}
+          onClick={() => list.add({ image: '', title: '', subtitle: '', ctaLabel: 'Browse homes', link: '/listings', enabled: true })}
+        >
+          <Plus size={15} /> Add banner
+        </button>
+      </div>
+
+      <div className="banner-spec">
+        <strong>Design size for artwork</strong>
+        <ul>
+          <li><span>Export canvas</span> <code>{spec.width} × {spec.height} px</code> ({spec.ratio} landscape)</li>
+          <li><span>On the website</span> full browser width × <code>{carousel.heightPx || 560} px</code> tall (image is cropped with object-fit cover)</li>
+          <li><span>Safe text area</span> keep titles in the <strong>lower-left 40%</strong> — the rest can be cropped on mobile</li>
+          <li><span>File</span> {spec.format}, under {spec.maxKb} KB</li>
+        </ul>
+      </div>
+
+      <div className="form-row three">
+        <Field label="Displayed height (px)" hint="(220–720, how tall the hero is on the site)">
+          <input type="number" min="220" max="720" value={carousel.heightPx ?? 560} onChange={(e) => setCarousel({ heightPx: num(e.target.value) })} />
+        </Field>
+        <Field label="Auto-rotate every (ms)" hint="(2000–20000)">
+          <input type="number" min="2000" max="20000" step="500" value={carousel.intervalMs ?? 5500} onChange={(e) => setCarousel({ intervalMs: num(e.target.value) })} />
+        </Field>
+        <Field label="Live banners">
+          <input readOnly value={`${banners.filter((b) => b.enabled !== false && b.image).length} showing / ${banners.length} total`} />
+        </Field>
+      </div>
+
+      {banners.map((b, i) => (
+        <div key={b._id || i} className="banner-edit">
+          <div className="banner-edit-head">
+            <strong>Banner {i + 1}</strong>
+            <label className="toggle compact">
+              <input type="checkbox" checked={b.enabled !== false} onChange={(e) => list.set(i, { enabled: e.target.checked })} />
+              <span>{b.enabled !== false ? 'Active' : 'Inactive'}</span>
+            </label>
+            <ListControls index={i} length={banners.length} onMove={list.move} onRemove={list.remove} />
+          </div>
+          <ImageUploader
+            folder="banners"
+            aspect="wide"
+            value={b.image}
+            onChange={(image) => list.set(i, { image })}
+            hint={`Upload ${spec.width}×${spec.height}px (${spec.ratio}). This is the homepage hero — wide landscape only.`}
+          />
+          <div className="form-row">
+            <Field label="Title"><input value={b.title || ''} onChange={(e) => list.set(i, { title: e.target.value })} /></Field>
+            <Field label="Subtitle"><input value={b.subtitle || ''} onChange={(e) => list.set(i, { subtitle: e.target.value })} /></Field>
+          </div>
+          <div className="form-row">
+            <Field label="Button label"><input value={b.ctaLabel || ''} onChange={(e) => list.set(i, { ctaLabel: e.target.value })} /></Field>
+            <Field label="Link" hint="(path or URL)"><input value={b.link || ''} placeholder="/listings or /listing/slug" onChange={(e) => list.set(i, { link: e.target.value })} /></Field>
+          </div>
+        </div>
+      ))}
+      {banners.length === 0 && (
+        <p className="muted small">No banners — the fallback hero text below will show instead.</p>
+      )}
+    </section>
+  );
+}
+
 export default function Settings() {
   const [tab, setTab] = useState('content');
   const [saved, setSaved] = useState(null);
@@ -183,6 +275,8 @@ function ContentTab({ value, onChange }) {
 
   return (
     <div className="stack">
+      <HeroBannerPanel content={value} onContent={onChange} />
+
       <section className="panel">
         <div className="panel-head">
           <div>
@@ -207,12 +301,12 @@ function ContentTab({ value, onChange }) {
 
       <section className="panel">
         <h3>Fallback hero text</h3>
-        <p className="muted small">Used when no carousel banners are uploaded. Manage banners, flash deals and card size on the Homepage tab.</p>
+        <p className="muted small">Only shown if every banner is removed or deactivated.</p>
         <div className="form-row">
           <Field label="Small label above the title"><input {...bind(value.hero || {}, (v) => set('hero', v), 'eyebrow')} /></Field>
           <Field label="Title"><input {...bind(value.hero || {}, (v) => set('hero', v), 'title')} /></Field>
         </div>
-        <Field label="Highlighted line" hint="(shown in blue)"><input {...bind(value.hero || {}, (v) => set('hero', v), 'highlight')} /></Field>
+        <Field label="Highlighted line" hint="(shown in teal)"><input {...bind(value.hero || {}, (v) => set('hero', v), 'highlight')} /></Field>
         <Field label="Subtitle"><textarea rows={3} {...bind(value.hero || {}, (v) => set('hero', v), 'subtitle')} /></Field>
       </section>
 
@@ -282,12 +376,8 @@ function ContentTab({ value, onChange }) {
 }
 
 function HomepageTab({ content, store, onContent, onStore }) {
-  const carousel = content.heroCarousel || { heightPx: 420, intervalMs: 5000, banners: [] };
-  const banners = carousel.banners || [];
   const flash = store.flashDeal || { enabled: true, title: 'Flash deals', subtitle: '', mode: 'end_of_day', showCountdown: true };
   const catalog = store.catalog || { gridColumnsDesktop: 5, cardImageHeightPx: 220, cardTitleSizePx: 13.5 };
-  const list = useList(banners, (v) => onContent({ ...content, heroCarousel: { ...carousel, banners: v } }));
-  const setCarousel = (patch) => onContent({ ...content, heroCarousel: { ...carousel, ...patch } });
   const setFlash = (patch) => onStore({ ...store, flashDeal: { ...flash, ...patch } });
   const setCatalog = (patch) => onStore({ ...store, catalog: { ...catalog, ...patch } });
   const num = (v) => (v === '' ? '' : Number(v));
@@ -302,58 +392,11 @@ function HomepageTab({ content, store, onContent, onStore }) {
   return (
     <div className="stack">
       <section className="panel">
-        <div className="panel-head">
-          <div>
-            <h3>Hero carousel</h3>
-            <p className="muted small">Upload several banners to promote products. They rotate on the homepage. Size is controlled in pixels below.</p>
-          </div>
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            disabled={banners.length >= 12}
-            onClick={() => list.add({ image: '', title: '', subtitle: '', ctaLabel: 'Browse homes', link: '/listings', enabled: true })}
-          >
-            <Plus size={15} /> Add banner
-          </button>
-        </div>
-        <div className="form-row three">
-          <Field label="Carousel height (px)" hint="(220–720)">
-            <input type="number" min="220" max="720" value={carousel.heightPx ?? 420} onChange={(e) => setCarousel({ heightPx: num(e.target.value) })} />
-          </Field>
-          <Field label="Auto-rotate every (ms)" hint="(2000–20000)">
-            <input type="number" min="2000" max="20000" step="500" value={carousel.intervalMs ?? 5000} onChange={(e) => setCarousel({ intervalMs: num(e.target.value) })} />
-          </Field>
-          <Field label="Active banners">
-            <input readOnly value={`${banners.filter((b) => b.enabled !== false && b.image).length} / ${banners.length}`} />
-          </Field>
-        </div>
-        {banners.map((b, i) => (
-          <div key={b._id || i} className="banner-edit">
-            <div className="banner-edit-head">
-              <strong>Banner {i + 1}</strong>
-              <label className="toggle compact">
-                <input type="checkbox" checked={b.enabled !== false} onChange={(e) => list.set(i, { enabled: e.target.checked })} />
-                <span>Show</span>
-              </label>
-              <ListControls index={i} length={banners.length} onMove={list.move} onRemove={list.remove} />
-            </div>
-            <ImageUploader
-              folder="banners"
-              value={b.image}
-              onChange={(image) => list.set(i, { image })}
-              hint="Recommended wide image. Height on the site follows the pixel setting above."
-            />
-            <div className="form-row">
-              <Field label="Title"><input value={b.title || ''} onChange={(e) => list.set(i, { title: e.target.value })} /></Field>
-              <Field label="Subtitle"><input value={b.subtitle || ''} onChange={(e) => list.set(i, { subtitle: e.target.value })} /></Field>
-            </div>
-            <div className="form-row">
-              <Field label="Button label"><input value={b.ctaLabel || ''} onChange={(e) => list.set(i, { ctaLabel: e.target.value })} /></Field>
-              <Field label="Link" hint="(path or URL)"><input value={b.link || ''} placeholder="/listings or /listing/slug" onChange={(e) => list.set(i, { link: e.target.value })} /></Field>
-            </div>
-          </div>
-        ))}
-        {banners.length === 0 && <p className="muted small">No banners yet — the fallback hero text from the Content tab will show.</p>}
+        <h3>Hero banners</h3>
+        <p className="muted small">
+          Upload, deactivate and size the rotating homepage banners on the <strong>Content</strong> tab
+          ({HERO_BANNER_SPEC.width} × {HERO_BANNER_SPEC.height} px).
+        </p>
       </section>
 
       <section className="panel">

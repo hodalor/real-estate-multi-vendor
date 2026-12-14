@@ -38,7 +38,9 @@ function normalize(doc) {
       heroCarousel: {
         ...d.content.heroCarousel,
         ...s.content?.heroCarousel,
-        banners: s.content?.heroCarousel?.banners ?? d.content.heroCarousel.banners,
+        banners: s.content?.heroCarousel?.banners?.length
+          ? s.content.heroCarousel.banners
+          : d.content.heroCarousel.banners,
       },
       footer: { ...d.content.footer, ...s.content?.footer },
       faqs: s.content?.faqs ?? d.content.faqs,
@@ -61,6 +63,11 @@ export async function getSettings() {
   if (cache) return cache;
   let doc = await Settings.findOne({ key: 'global' });
   if (!doc) doc = await Settings.create({ key: 'global', ...DEFAULT_SETTINGS });
+  if (!doc.content?.heroCarousel?.banners?.length) {
+    doc.content = doc.content || {};
+    doc.content.heroCarousel = DEFAULT_SETTINGS.content.heroCarousel;
+    await doc.save();
+  }
   cache = normalize(doc);
   return cache;
 }
@@ -128,8 +135,8 @@ function validate(next) {
         image: b.image.trim(),
         title: (b.title || '').trim(),
         subtitle: (b.subtitle || '').trim(),
-        ctaLabel: (b.ctaLabel || 'Shop now').trim(),
-        link: (b.link || '/shop').trim(),
+        ctaLabel: (b.ctaLabel || 'Browse homes').trim(),
+        link: (b.link || '/listings').trim(),
         enabled: b.enabled !== false,
         _id: b._id,
       })),

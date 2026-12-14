@@ -14,7 +14,7 @@ const DEFAULTS = {
       highlight: 'Sale or rent.',
       subtitle: 'Browse verified listings from home owners and agencies across Ghana.',
     },
-    heroCarousel: { heightPx: 420, intervalMs: 5000, banners: [] },
+    heroCarousel: { heightPx: 560, intervalMs: 5500, banners: [] },
     footer: { about: '', phone: '', email: '', address: '', hours: '' },
     faqs: [],
     pages: [],

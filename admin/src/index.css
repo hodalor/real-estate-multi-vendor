@@ -347,6 +347,18 @@ p { margin: 0; line-height: 1.55; }
 .faq-edit { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: var(--bg); }
 .faq-edit-head { display: flex; gap: 8px; align-items: center; }
 .faq-edit-head input { font-weight: 600; }
+.banner-spec {
+  background: #f0f7f5;
+  border: 1px dashed #0f766e;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.banner-spec strong { display: block; margin-bottom: 8px; color: #0f766e; }
+.banner-spec ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.banner-spec li { font-size: 13px; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.banner-spec li span { min-width: 130px; font-weight: 600; color: var(--ink); }
+.banner-spec code { background: #fff; padding: 1px 6px; border-radius: 6px; font-size: 12.5px; }
 .banner-edit { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); margin-top: 12px; }
 .banner-edit-head { display: flex; align-items: center; gap: 10px; }
 .banner-edit-head strong { margin-right: auto; }

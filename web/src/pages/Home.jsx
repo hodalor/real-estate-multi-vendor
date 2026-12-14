@@ -4,7 +4,7 @@ import { ArrowRight, BadgeCheck, Headset, MapPin, ShieldCheck, Home as HomeIcon 
 import { api } from '../lib/api';
 import { useSettings } from '../context/SettingsContext';
 import ProductCard, { ProductSkeleton } from '../components/ProductCard';
-import { formatPrice, FALLBACK_IMG } from '../lib/format';
+import HeroCarousel from '../components/HeroCarousel';
 
 function Section({ title, subtitle, link, children }) {
   return (
@@ -56,7 +56,6 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  const hero = featured[0] || latest[0];
   const siteName = settings.branding?.siteName || 'NovaHomes';
 
   return (
@@ -67,33 +66,16 @@ export default function Home() {
         </div>
       )}
 
-      <section className="home-hero">
-        <div className="home-hero-media" aria-hidden={!hero}>
-          {hero?.images?.[0] ? (
-            <img src={hero.images[0]} alt="" onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }} />
-          ) : null}
-        </div>
-        <div className="container home-hero-inner">
-          <div className="home-hero-brand">{siteName}</div>
-          <h1>
-            {heroCopy.title || 'Find your next home.'}{' '}
-            <span className="text-gradient">{heroCopy.highlight || 'Sale or rent.'}</span>
-          </h1>
-          <p>
-            {heroCopy.subtitle
-              || 'Browse verified listings from home owners and agencies across Ghana. Save favourites and inquire in one tap.'}
-          </p>
-          <div className="home-hero-cta">
-            <Link to="/listings" className="btn btn-primary btn-lg">Browse listings</Link>
-            <Link to="/sell" className="btn btn-ghost-light btn-lg">List your property</Link>
-          </div>
-          {hero && (
-            <Link to={`/listing/${hero.slug}`} className="muted small" style={{ color: 'rgba(255,255,255,0.7)' }}>
-              Featured: {hero.name} · {formatPrice(hero.price, hero)}
-            </Link>
-          )}
-        </div>
-      </section>
+      <HeroCarousel
+        carousel={settings.content.heroCarousel}
+        fallback={{
+          eyebrow: heroCopy.eyebrow || siteName,
+          title: heroCopy.title || 'Find your next home.',
+          highlight: heroCopy.highlight || 'Sale or rent.',
+          subtitle: heroCopy.subtitle
+            || 'Browse verified listings from home owners and agencies across Ghana. Save favourites and inquire in one tap.',
+        }}
+      />
 
       <section className="container perks">
         {[

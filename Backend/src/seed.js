@@ -3,7 +3,7 @@ import { connectDB } from './config/db.js';
 import User from './models/User.js';
 import Category from './models/Category.js';
 import Product from './models/Product.js';
-import Settings from './models/Settings.js';
+import Settings, { DEFAULT_SETTINGS } from './models/Settings.js';
 import { updateSettings } from './services/settings.js';
 
 const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
@@ -211,6 +211,7 @@ async function seed() {
           subtitle:
             'Browse apartments, houses, land and commercial spaces from verified home owners and agencies — inquire directly and schedule viewings.',
         },
+        heroCarousel: DEFAULT_SETTINGS.content.heroCarousel,
         footer: {
           about:
             'NovaHomes connects buyers and renters with home owners and agencies across Ghana. Browse listings, send inquiries, and arrange viewings directly.',
