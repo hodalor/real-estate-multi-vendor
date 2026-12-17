@@ -1,4 +1,4 @@
-import 'package:ebk/models/models.dart';
+import 'package:heephomes/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

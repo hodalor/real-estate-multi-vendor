@@ -63,7 +63,9 @@ function rebrandStoredCopy(doc) {
   const raw = JSON.stringify(doc.toObject());
   const needsCopy = raw.includes('NovaHomes') || raw.includes('novahomes.com');
   const needsMark = Boolean(doc.branding?.siteName && /nova/i.test(doc.branding.siteName));
-  if (!needsCopy && !needsMark) return false;
+  const oldTagline = !doc.branding?.tagline || /find your next home/i.test(doc.branding.tagline);
+  const needsTagline = doc.branding?.siteName === 'HeepHomes' && oldTagline;
+  if (!needsCopy && !needsMark && !needsTagline) return false;
   if (needsCopy) {
     const next = JSON.parse(raw.replaceAll('NovaHomes', 'HeepHomes').replaceAll('novahomes.com', 'heephomes.com'));
     doc.branding = next.branding;
@@ -72,9 +74,7 @@ function rebrandStoredCopy(doc) {
   doc.branding = {
     ...doc.branding,
     siteName: 'HeepHomes',
-    tagline: doc.branding?.tagline && !/nova/i.test(doc.branding.tagline)
-      ? doc.branding.tagline
-      : 'Dream · Live · Belong',
+    tagline: 'Dream · Live · Belong',
     logoUrl: '',
   };
   doc.markModified('branding');
