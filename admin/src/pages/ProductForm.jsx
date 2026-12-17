@@ -63,7 +63,7 @@ export default function ProductForm() {
     try {
       const d = await api(`/admin/products/${id}/review`, { method: 'POST', body: { decision, rejectionReason } });
       setForm((f) => ({ ...f, ...d.product, category: d.product.category?._id || d.product.category || f.category }));
-      setNotice(decision === 'approve' ? 'Listing approved and live on NovaHomes.' : 'Listing rejected.');
+      setNotice(decision === 'approve' ? 'Listing approved and live on HeepHomes.' : 'Listing rejected.');
     } catch (err) {
       setError(err.message);
     } finally {

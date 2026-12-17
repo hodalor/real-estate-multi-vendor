@@ -75,7 +75,7 @@ class _AccountScreenState extends State<AccountScreen> {
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
-                gradient: const LinearGradient(colors: [AppColors.ink, Color(0xFF12305F)]),
+                gradient: const LinearGradient(colors: [AppColors.ink, Color(0xFF560672)]),
               ),
               child: Row(children: [
                 CircleAvatar(
@@ -102,7 +102,7 @@ class _AccountScreenState extends State<AccountScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const CircleAvatar(backgroundColor: AppColors.brand50, child: Icon(Icons.home_work_outlined, color: AppColors.brand)),
-              title: Text(user.isVendor ? 'Lister status' : 'List on NovaHomes', style: const TextStyle(fontWeight: FontWeight.w700)),
+              title: Text(user.isVendor ? 'Lister status' : 'List on HeepHomes', style: const TextStyle(fontWeight: FontWeight.w700)),
               subtitle: Text(user.isVendor ? 'View application and listing tips' : 'Apply as a home owner or agency'),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SellScreen())),

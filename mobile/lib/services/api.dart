@@ -17,7 +17,7 @@ class ApiException implements Exception {
 class Api {
   Api._();
   static final instance = Api._();
-  static const _tokenKey = 'novabuy_token';
+  static const _tokenKey = 'heephomes_token';
 
   String? _token;
   String? get token => _token;
@@ -48,7 +48,7 @@ class Api {
       if (body != null) req.body = jsonEncode(body);
       res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 20)));
     } catch (_) {
-      throw ApiException('Unable to reach NovaHomes. Check your connection and try again.');
+      throw ApiException('Unable to reach HeepHomes. Check your connection and try again.');
     }
 
     final data = res.body.isEmpty ? <String, dynamic>{} : jsonDecode(res.body) as Map<String, dynamic>;

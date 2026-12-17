@@ -78,7 +78,7 @@ class _SellScreenState extends State<SellScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('List on NovaHomes')),
+      appBar: AppBar(title: const Text('List on HeepHomes')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _existing != null
@@ -95,7 +95,7 @@ class _SellScreenState extends State<SellScreen> {
                       _existing!['status'] == 'pending'
                           ? 'Your home owner / agency application is under review. Once approved, you can publish property listings.'
                           : _existing!['status'] == 'approved'
-                              ? 'You are approved. Manage listings on the NovaHomes web lister hub. Upload KYC docs there for a verified checkmark.'
+                              ? 'You are approved. Manage listings on the HeepHomes web lister hub. Upload KYC docs there for a verified checkmark.'
                               : 'Application ${_existing!['status']}. ${_existing!['rejectionReason'] ?? ''}',
                       style: const TextStyle(color: AppColors.text2, height: 1.45),
                     ),

@@ -1,4 +1,4 @@
-# NovaHomes
+# HeepHomes
 
 Multivendor real-estate platform (adapted from the multivendor ecommerce stack).
 
@@ -20,7 +20,7 @@ Multivendor real-estate platform (adapted from the multivendor ecommerce stack).
 
 ## Quick start
 
-1. Put your Mongo connection string in `Backend/.env` as `MONGODB_URI` (database name `novahomes`).
+1. Put your Mongo connection string in `Backend/.env` as `MONGODB_URI` (keep the existing database name so live listings stay available).
 2. Install & run:
 
 ```bash

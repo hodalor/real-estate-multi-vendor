@@ -28,14 +28,14 @@ export default function Login() {
     <div className="login">
       <div className="login-art">
         <div className="login-glow" />
-        <img src="/logo.png" alt="NovaHomes" />
-        <h1>Run NovaHomes with confidence.</h1>
+        <img src="/logo.png" alt="HeepHomes" />
+        <h1>Run HeepHomes with confidence.</h1>
         <p>Properties, inquiries, listers and finances — all in one clean console.</p>
       </div>
       <div className="login-panel">
         <form className="login-card" onSubmit={submit}>
           <span className="login-badge"><Lock size={14} /> Admin access</span>
-          <h2>Sign in to NovaHomes Admin</h2>
+          <h2>Sign in to HeepHomes Admin</h2>
           <p className="muted">Use your administrator credentials.</p>
           <label className="field">
             <span>Username</span>

@@ -35,13 +35,13 @@ export const env = {
   },
   email: {
     resendApiKey: process.env.RESEND_API_KEY || '',
-    from: process.env.EMAIL_FROM || 'NovaHomes <noreply@novahomes.com>',
+    from: process.env.EMAIL_FROM || 'HeepHomes <noreply@heephomes.com>',
     support: process.env.SUPPORT_EMAIL || process.env.ADMIN_EMAIL || '',
   },
   sms: {
     hubtelClientId: process.env.HUBTEL_CLIENT_ID || '',
     hubtelClientSecret: process.env.HUBTEL_CLIENT_SECRET || '',
-    senderId: process.env.HUBTEL_SENDER_ID || 'NovaHomes',
+    senderId: process.env.HUBTEL_SENDER_ID || 'HeepHomes',
   },
   fcmServerKey: process.env.FCM_SERVER_KEY || '',
   firebase: {

@@ -31,7 +31,7 @@ class _ShellState extends State<Shell> {
         children: const [HomeScreen(), CategoriesScreen(), CartScreen(), AccountScreen()],
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFE6EAF1)))),
+        decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line))),
         child: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: setTab,

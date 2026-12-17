@@ -1,7 +1,7 @@
 import { resolveApiBase } from './apiBase';
 
 const BASE = resolveApiBase();
-const TOKEN_KEY = 'novabuy_admin_token';
+const TOKEN_KEY = 'heephomes_admin_token';
 
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),

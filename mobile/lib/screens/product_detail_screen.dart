@@ -238,7 +238,7 @@ class _Assurance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = [
-      (Icons.verified_user_outlined, 'Moderated listings on NovaHomes'),
+      (Icons.verified_user_outlined, 'Moderated listings on HeepHomes'),
       (Icons.event_available_outlined, warranty ?? 'Owner confirms viewing times'),
       (Icons.chat_outlined, 'Call, WhatsApp or book a viewing'),
     ];

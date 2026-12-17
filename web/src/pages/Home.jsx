@@ -56,13 +56,13 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  const siteName = settings.branding?.siteName || 'NovaHomes';
+  const siteName = settings.branding?.siteName || 'HeepHomes';
 
   return (
     <div className="home">
       {settings.apps?.maintenanceMode && (
         <div className="container">
-          <div className="alert">{settings.apps.maintenanceMessage || 'NovaHomes is temporarily unavailable.'}</div>
+          <div className="alert">{settings.apps.maintenanceMessage || 'HeepHomes is temporarily unavailable.'}</div>
         </div>
       )}
 

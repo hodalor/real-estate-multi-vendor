@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
-const KEY = 'novahomes_compare';
+const KEY = 'heephomes_compare';
 const MAX = 3;
 const CompareContext = createContext(null);
 

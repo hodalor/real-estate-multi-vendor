@@ -48,7 +48,7 @@ class AuthState extends ChangeNotifier {
 }
 
 class SettingsState extends ChangeNotifier {
-  StoreSettings settings = StoreSettings(siteName: 'NovaHomes', tagline: 'Homes for sale & rent');
+  StoreSettings settings = StoreSettings(siteName: 'HeepHomes', tagline: 'Dream · Live · Belong');
   bool loaded = false;
 
   Future<void> load() async {
@@ -61,7 +61,7 @@ class SettingsState extends ChangeNotifier {
 }
 
 class CartState extends ChangeNotifier {
-  static const _key = 'novabuy_cart_v2';
+  static const _key = 'heephomes_cart_v2';
   final List<CartItem> items = [];
 
   int get count => items.fold(0, (s, i) => s + i.quantity);
@@ -69,7 +69,7 @@ class CartState extends ChangeNotifier {
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key) ?? prefs.getString('novabuy_cart');
+    final raw = prefs.getString(_key) ?? prefs.getString('heephomes_cart');
     if (raw == null) return;
     try {
       items

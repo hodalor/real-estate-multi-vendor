@@ -120,7 +120,7 @@ export function Login() {
       <AuthDivider />
       <GoogleButton onClick={google} loading={loading} label="Sign in with Google" />
       <p className="auth-switch">
-        New to NovaHomes? <Link to="/register" state={location.state}>Create an account</Link>
+        New to HeepHomes? <Link to="/register" state={location.state}>Create an account</Link>
       </p>
     </AuthShell>
   );

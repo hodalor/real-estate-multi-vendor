@@ -16,7 +16,7 @@ async function start() {
     const server = http.createServer(app);
     attachChat(server);
     server.listen(env.port, '0.0.0.0', () => {
-      console.log(`NovaHomes API running on http://0.0.0.0:${env.port} (socket.io chat on)`);
+      console.log(`HeepHomes API running on http://0.0.0.0:${env.port} (socket.io chat on)`);
     });
 
     const sweep = () =>

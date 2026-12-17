@@ -1,15 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api';
 
-const KEY = 'novabuy_settings';
+const KEY = 'heephomes_settings';
 
 // Shown on first paint and when the API is unreachable; replaced by the admin-managed values.
 const DEFAULTS = {
-  branding: { siteName: 'NovaHomes', tagline: 'Homes for sale & rent', logoUrl: '' },
+  branding: { siteName: 'HeepHomes', tagline: 'Dream · Live · Belong', logoUrl: '' },
   content: {
     announcements: [],
     hero: {
-      eyebrow: 'NovaHomes',
+      eyebrow: 'HeepHomes',
       title: 'Find your next home.',
       highlight: 'Sale or rent.',
       subtitle: 'Browse verified listings from home owners and agencies across Ghana.',
@@ -111,7 +111,7 @@ export function SettingsProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    document.title = `${settings.branding?.siteName || 'NovaHomes'} · ${settings.branding?.tagline || ''}`.trim();
+    document.title = `${settings.branding?.siteName || 'HeepHomes'} · ${settings.branding?.tagline || ''}`.trim();
   }, [settings.branding?.siteName, settings.branding?.tagline]);
 
   const value = useMemo(() => {

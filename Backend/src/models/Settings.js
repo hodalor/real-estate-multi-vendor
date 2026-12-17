@@ -32,7 +32,7 @@ const channelSchema = new Schema(
 );
 
 export const DEFAULT_SETTINGS = {
-  branding: { siteName: 'NovaHomes', tagline: 'Find your next home in Ghana', logoUrl: '' },
+  branding: { siteName: 'HeepHomes', tagline: 'Dream · Live · Belong', logoUrl: '' },
   content: {
     announcements: [
       { icon: 'home', text: 'Verified listings from home owners and agencies' },
@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS = {
       { icon: 'phone', text: 'Talk to us: 030 000 0000' },
     ],
     hero: {
-      eyebrow: 'NovaHomes',
+      eyebrow: 'HeepHomes',
       title: 'Homes for sale and rent.',
       highlight: 'Across Ghana.',
       subtitle:
@@ -68,7 +68,7 @@ export const DEFAULT_SETTINGS = {
         },
         {
           image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&h=720&q=80',
-          title: 'List with NovaHomes',
+          title: 'List with HeepHomes',
           subtitle: 'Home owners and agencies go live after a short review.',
           ctaLabel: 'List a property',
           link: '/sell',
@@ -78,9 +78,9 @@ export const DEFAULT_SETTINGS = {
     },
     footer: {
       about:
-        'NovaHomes connects buyers and renters with home owners and agencies across Ghana. Browse listings, send inquiries, and arrange viewings directly.',
+        'HeepHomes connects buyers and renters with home owners and agencies across Ghana. Browse listings, send inquiries, and arrange viewings directly.',
       phone: '030 000 0000',
-      email: 'hello@novahomes.com',
+      email: 'hello@heephomes.com',
       address: 'Accra, Ghana',
       hours: 'Mon – Sat · 8am – 8pm',
       whatsapp: '',
@@ -101,7 +101,7 @@ export const DEFAULT_SETTINGS = {
           'Listings from approved listers go through moderation before they appear publicly. Look for verified badges on agency and home-owner profiles.',
       },
       {
-        question: 'Does NovaHomes handle payments or escrow?',
+        question: 'Does HeepHomes handle payments or escrow?',
         answer:
           'No. Deals are arranged directly between you and the lister. We help you discover homes and connect — not process property payments.',
       },
@@ -110,7 +110,7 @@ export const DEFAULT_SETTINGS = {
       {
         slug: 'how-it-works',
         title: 'How it works',
-        body: `Browse listings by region, city, price and beds. Open a property, call or WhatsApp the lister, or book a viewing. The owner or agency accepts or proposes another time. Deals are arranged directly between you and the lister — NovaHomes does not collect rent or sale proceeds.
+        body: `Browse listings by region, city, price and beds. Open a property, call or WhatsApp the lister, or book a viewing. The owner or agency accepts or proposes another time. Deals are arranged directly between you and the lister — HeepHomes does not collect rent or sale proceeds.
 
 Saved searches email you when a new home matches. Compare up to three listings. Report anything that looks fake so we can take it down.`,
       },
@@ -124,7 +124,7 @@ Do not post duplicate ads, bait prices, or another agent's listing without permi
       {
         slug: 'privacy',
         title: 'Privacy policy',
-        body: `NovaHomes collects the account details you give us (name, email, phone), listings you publish, viewing requests, saved searches, and reports. We use this to run the marketplace: show homes, connect buyers with listers, send email or SMS about viewings, and keep the site safe.
+        body: `HeepHomes collects the account details you give us (name, email, phone), listings you publish, viewing requests, saved searches, and reports. We use this to run the marketplace: show homes, connect buyers with listers, send email or SMS about viewings, and keep the site safe.
 
 When you book a viewing we share your name, phone and email with that lister so they can confirm the appointment. We do not sell your data. Payment details for boosts are processed by Paystack — we store the payment reference, not your card number.
 
@@ -133,7 +133,7 @@ You can update your profile, delete saved searches, and ask us to close your acc
       {
         slug: 'terms',
         title: 'Terms & conditions',
-        body: `NovaHomes is a classified listings platform for property in Ghana. We are not a party to sale or rental contracts. Verify ownership, title, and the condition of any property before you pay a deposit.
+        body: `HeepHomes is a classified listings platform for property in Ghana. We are not a party to sale or rental contracts. Verify ownership, title, and the condition of any property before you pay a deposit.
 
 Listers must be truthful. Buyers must use the platform in good faith. We may suspend accounts that spam, scam, or repeatedly post listings we take down. Featured and boosted placement is paid advertising, not an endorsement.
 

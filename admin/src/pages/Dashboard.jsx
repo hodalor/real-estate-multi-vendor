@@ -72,7 +72,7 @@ export default function Dashboard() {
     <>
       <PageHeader
         title="Overview"
-        subtitle={`${STAFF_ROLE_LABELS[user?.staffRole] || 'Staff'} · NovaHomes queues`}
+        subtitle={`${STAFF_ROLE_LABELS[user?.staffRole] || 'Staff'} · HeepHomes queues`}
       />
 
       {queueCards.length > 0 && (

@@ -68,7 +68,7 @@ class _AuthScreenState extends State<AuthScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
             children: [
-              Center(child: ClipOval(child: Image.asset('assets/images/logo.png', width: 76, height: 76))),
+              Center(child: Image.asset('assets/images/logo.png', height: 56, fit: BoxFit.contain)),
               const SizedBox(height: 20),
               Text(
                 _register ? 'Create your account' : 'Welcome back',
@@ -77,7 +77,7 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                _register ? 'Save homes and send inquiries faster.' : 'Sign in to continue to NovaHomes.',
+                _register ? 'Save homes and send inquiries faster.' : 'Sign in to continue to HeepHomes.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.text2),
               ),
@@ -143,7 +143,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   _error = null;
                 }),
                 child: Text(
-                  _register ? 'Already have an account? Sign in' : 'New to NovaHomes? Create an account',
+                  _register ? 'Already have an account? Sign in' : 'New to HeepHomes? Create an account',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),

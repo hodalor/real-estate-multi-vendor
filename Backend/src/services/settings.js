@@ -59,15 +59,39 @@ function normalize(doc) {
   };
 }
 
+function rebrandStoredCopy(doc) {
+  const raw = JSON.stringify(doc.toObject());
+  const needsCopy = raw.includes('NovaHomes') || raw.includes('novahomes.com');
+  const needsMark = Boolean(doc.branding?.siteName && /nova/i.test(doc.branding.siteName));
+  if (!needsCopy && !needsMark && doc.branding?.siteName === 'HeepHomes') return false;
+  if (needsCopy) {
+    const next = JSON.parse(raw.replaceAll('NovaHomes', 'HeepHomes').replaceAll('novahomes.com', 'heephomes.com'));
+    doc.branding = next.branding;
+    doc.content = next.content;
+  }
+  doc.branding = {
+    ...doc.branding,
+    siteName: 'HeepHomes',
+    tagline: 'Dream · Live · Belong',
+    logoUrl: '',
+  };
+  doc.markModified('branding');
+  doc.markModified('content');
+  return true;
+}
+
 export async function getSettings() {
   if (cache) return cache;
   let doc = await Settings.findOne({ key: 'global' });
   if (!doc) doc = await Settings.create({ key: 'global', ...DEFAULT_SETTINGS });
+  let dirty = false;
   if (!doc.content?.heroCarousel?.banners?.length) {
     doc.content = doc.content || {};
     doc.content.heroCarousel = DEFAULT_SETTINGS.content.heroCarousel;
-    await doc.save();
+    dirty = true;
   }
+  if (rebrandStoredCopy(doc)) dirty = true;
+  if (dirty) await doc.save();
   cache = normalize(doc);
   return cache;
 }

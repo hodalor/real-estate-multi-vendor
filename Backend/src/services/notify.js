@@ -84,16 +84,16 @@ export const notify = {
   async signupOtpEmail(email, code) {
     return sendResendEmail({
       to: email,
-      subject: `${code} is your NovaHomes code`,
-      text: `Your NovaHomes verification code is ${code}. It expires in 10 minutes. If you did not request this, ignore this email.`,
-      html: `<p>Your NovaHomes verification code is <strong style="font-size:22px;letter-spacing:4px">${code}</strong></p><p>It expires in 10 minutes. If you did not request this, you can ignore this email.</p>`,
+      subject: `${code} is your HeepHomes code`,
+      text: `Your HeepHomes verification code is ${code}. It expires in 10 minutes. If you did not request this, ignore this email.`,
+      html: `<p>Your HeepHomes verification code is <strong style="font-size:22px;letter-spacing:4px">${code}</strong></p><p>It expires in 10 minutes. If you did not request this, you can ignore this email.</p>`,
     });
   },
 
   async signupOtpSms(phone, code) {
     return sendHubtelSms({
       to: phone,
-      message: `NovaHomes code: ${code}. Expires in 10 minutes.`,
+      message: `HeepHomes code: ${code}. Expires in 10 minutes.`,
     });
   },
 
@@ -107,7 +107,7 @@ export const notify = {
       }),
       sendHubtelSms({
         to: user?.phone || order.shippingAddress?.phone,
-        message: `NovaHomes: Payment received for ${order.orderNumber}. Track: ${env.webUrl}/orders/${order._id}`,
+        message: `HeepHomes: Payment received for ${order.orderNumber}. Track: ${env.webUrl}/orders/${order._id}`,
       }),
       sendFcm({
         tokens: user?.fcmTokens || [],
@@ -121,7 +121,7 @@ export const notify = {
   async passwordReset(user, resetUrl) {
     return sendResendEmail({
       to: user.email,
-      subject: 'Reset your NovaHomes password',
+      subject: 'Reset your HeepHomes password',
       text: `Reset your password: ${resetUrl}\nThis link expires in 1 hour.`,
       html: `<p>Hi ${user.name},</p><p><a href="${resetUrl}">Reset your password</a></p><p>This link expires in 1 hour. If you did not request this, ignore this email.</p>`,
     });
@@ -130,7 +130,7 @@ export const notify = {
   async emailVerification(user, verifyUrl) {
     return sendResendEmail({
       to: user.email,
-      subject: 'Verify your NovaHomes email',
+      subject: 'Verify your HeepHomes email',
       text: `Verify your email: ${verifyUrl}`,
       html: `<p>Hi ${user.name},</p><p><a href="${verifyUrl}">Verify your email</a></p>`,
     });
@@ -160,7 +160,7 @@ export const notify = {
       }),
       sendHubtelSms({
         to: vendor?.phone,
-        message: `NovaHomes: Viewing request for ${product.name} on ${when}. Reply in your lister hub.`,
+        message: `HeepHomes: Viewing request for ${product.name} on ${when}. Reply in your lister hub.`,
       }),
       sendResendEmail({
         to: inquiry.email || buyer?.email,
@@ -198,7 +198,7 @@ export const notify = {
       }),
       sendHubtelSms({
         to: inquiry.phone || buyer?.phone,
-        message: `NovaHomes: ${text}`,
+        message: `HeepHomes: ${text}`,
       }),
     ]);
   },

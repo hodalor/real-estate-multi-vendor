@@ -327,8 +327,8 @@ class StoreSettings {
     final carousel = Map<String, dynamic>.from(content['heroCarousel'] ?? {});
     final catalog = Map<String, dynamic>.from(store['catalog'] ?? {});
     return StoreSettings(
-      siteName: branding['siteName'] ?? 'NovaHomes',
-      tagline: branding['tagline'] ?? 'Genuine tech, delivered',
+      siteName: branding['siteName'] ?? 'HeepHomes',
+      tagline: branding['tagline'] ?? 'Dream · Live · Belong',
       logoUrl: branding['logoUrl'],
       deliveryFee: _num(store['deliveryFee'] ?? 30),
       freeDeliveryThreshold: _num(store['freeDeliveryThreshold'] ?? 1500),

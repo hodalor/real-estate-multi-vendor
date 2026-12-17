@@ -174,7 +174,7 @@ async function seed() {
   let admin = await User.findOne({ email }).select('+password');
   if (!admin) {
     admin = await User.findOne({
-      email: { $in: ['admin@ebk.com', 'superadmin@novabuy.com', 'admin@novabuy.com', 'superadmin@novahomes.com', 'admin@novahomes.com'] },
+      email: { $in: ['admin@ebk.com', 'superadmin@novabuy.com', 'admin@novabuy.com', 'superadmin@novahomes.com', 'admin@novahomes.com', 'superadmin@heephomes.com', 'admin@heephomes.com'] },
     }).select('+password');
   }
   if (!admin) {
@@ -200,12 +200,12 @@ async function seed() {
   try {
     await updateSettings({
       branding: {
-        siteName: 'NovaHomes',
-        tagline: 'Find your next home in Ghana',
+        siteName: 'HeepHomes',
+        tagline: 'Dream · Live · Belong',
       },
       content: {
         hero: {
-          eyebrow: 'NovaHomes',
+          eyebrow: 'HeepHomes',
           title: 'Homes for sale and rent.',
           highlight: 'Across Ghana.',
           subtitle:
@@ -214,8 +214,8 @@ async function seed() {
         heroCarousel: DEFAULT_SETTINGS.content.heroCarousel,
         footer: {
           about:
-            'NovaHomes connects buyers and renters with home owners and agencies across Ghana. Browse listings, send inquiries, and arrange viewings directly.',
-          email: 'hello@novahomes.com',
+            'HeepHomes connects buyers and renters with home owners and agencies across Ghana. Browse listings, send inquiries, and arrange viewings directly.',
+          email: 'hello@heephomes.com',
         },
       },
       store: {
@@ -228,12 +228,16 @@ async function seed() {
         escrowEnabled: false,
       },
     });
-    console.log('Branding set to NovaHomes');
+    console.log('Branding set to HeepHomes');
+    await Settings.findOneAndUpdate(
+      { key: 'global' },
+      { $set: { 'branding.siteName': 'HeepHomes', 'branding.tagline': 'Dream · Live · Belong' } }
+    );
   } catch (e) {
     console.warn('Settings update skipped:', e.message);
     await Settings.findOneAndUpdate(
       { key: 'global' },
-      { $set: { 'branding.siteName': 'NovaHomes', 'branding.tagline': 'Find your next home in Ghana' } },
+      { $set: { 'branding.siteName': 'HeepHomes', 'branding.tagline': 'Dream · Live · Belong' } },
       { upsert: true }
     );
   }

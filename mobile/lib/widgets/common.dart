@@ -10,7 +10,8 @@ import '../state/app_state.dart';
 class NetImage extends StatelessWidget {
   final String? url;
   final BoxFit fit;
-  const NetImage(this.url, {super.key, this.fit = BoxFit.cover});
+  final double? height;
+  const NetImage(this.url, {super.key, this.fit = BoxFit.cover, this.height});
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +24,7 @@ class NetImage extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: url!,
       fit: fit,
+      height: height,
       placeholder: (_, _) => Container(color: const Color(0xFFF1F4F9)),
       errorWidget: (_, _, _) => placeholder,
     );
@@ -49,7 +51,7 @@ class Pill extends StatelessWidget {
   factory Pill.status(String status) {
     final (bg, fg) = switch (status) {
       'pending' || 'unpaid' => (const Color(0xFFFFF6E5), const Color(0xFFB4610A)),
-      'shipped' => (const Color(0xFFF0EBFF), const Color(0xFF5B3CC4)),
+      'shipped' => (const Color(0xFFF6EEF9), const Color(0xFF560672)),
       'delivered' || 'paid' => (const Color(0xFFE7F8EE), const Color(0xFF0E7A3D)),
       'cancelled' || 'refunded' => (const Color(0xFFFDECEC), const Color(0xFFB42318)),
       _ => (AppColors.brand50, AppColors.brandDark),

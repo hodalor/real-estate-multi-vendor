@@ -34,7 +34,7 @@ const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders:
 router.get('/health', (_req, res) =>
   res.json({
     status: 'ok',
-    service: 'novahomes-api',
+    service: 'heephomes-api',
     time: new Date(),
     paystack: Boolean(env.paystack.secretKey),
     email: Boolean(env.email.resendApiKey),

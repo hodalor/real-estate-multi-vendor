@@ -93,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverToBoxAdapter(child: _categoryStrip()),
               SliverToBoxAdapter(
                 child: SectionHeader('Featured properties',
-                    subtitle: 'Hand-picked by the NovaHomes team', onMore: () => _openList(title: 'Featured properties', featured: true)),
+                    subtitle: 'Hand-picked by the HeepHomes team', onMore: () => _openList(title: 'Featured properties', featured: true)),
               ),
               SliverToBoxAdapter(child: ProductGrid(_featured)),
               SliverToBoxAdapter(
@@ -119,23 +119,12 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Row(
               children: [
-                  SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: ClipOval(
-                    child: logo != null && logo.isNotEmpty
-                        ? NetImage(logo)
-                        : Image.asset('assets/images/logo.png', fit: BoxFit.cover),
-                  ),
-                ),
-                const SizedBox(width: 10),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(settings.siteName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
-                      Text(settings.tagline, style: const TextStyle(fontSize: 12, color: AppColors.text2)),
-                    ],
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: logo != null && logo.isNotEmpty
+                        ? NetImage(logo, height: 40)
+                        : Image.asset('assets/images/logo.png', height: 40, fit: BoxFit.contain),
                   ),
                 ),
                 IconButton.filledTonal(
@@ -242,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
           gradient: const RadialGradient(
             center: Alignment(1, -1),
             radius: 1.6,
-            colors: [Color(0xFF13213F), AppColors.ink],
+            colors: [Color(0xFF560672), AppColors.ink],
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -392,7 +381,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.fromLTRB(0, 18, 0, 18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(colors: [AppColors.ink, Color(0xFF10203F)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          gradient: const LinearGradient(colors: [AppColors.ink, Color(0xFF560672)], begin: Alignment.topLeft, end: Alignment.bottomRight),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,7 +389,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(children: [
-                const Icon(Icons.bolt_rounded, color: Color(0xFFFFCF3D), size: 26),
+                const Icon(Icons.bolt_rounded, color: AppColors.sky, size: 26),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Column(

@@ -1,11 +1,11 @@
 {
-    "name": "ebk",
-    "short_name": "ebk",
+    "name": "HeepHomes",
+    "short_name": "HeepHomes",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#560672",
+    "theme_color": "#560672",
+    "description": "HeepHomes — Dream · Live · Belong",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

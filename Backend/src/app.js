@@ -29,7 +29,7 @@ app.use(express.json({ limit: '2mb', verify: (req, _res, buf) => (req.rawBody = 
 if (env.nodeEnv !== 'test') app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 
 app.use('/uploads', express.static(LOCAL_UPLOAD_DIR, { maxAge: '30d', immutable: true }));
-app.get('/', (_req, res) => res.json({ name: 'NovaHomes API', version: '2.0.0', mode: 'multi-vendor', docs: '/api/health' }));
+app.get('/', (_req, res) => res.json({ name: 'HeepHomes API', version: '2.0.0', mode: 'multi-vendor', docs: '/api/health' }));
 app.use('/api', routes);
 
 app.use(notFound);

@@ -33,9 +33,9 @@ export default function Layout() {
     <div className="shell">
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <div className="sidebar-brand">
-          <img src="/logo.png" alt="NovaHomes" />
+          <img src="/logo.png" alt="HeepHomes" />
           <div>
-            <strong>NovaHomes</strong>
+            <strong>HeepHomes</strong>
             <span>{STAFF_ROLE_LABELS[user.staffRole] || 'Admin console'}</span>
           </div>
         </div>
@@ -76,7 +76,7 @@ export default function Layout() {
       <div className="content">
         <header className="topbar">
           <button className="icon-btn mobile-only" onClick={() => setOpen(true)}><Menu size={20} /></button>
-          <span className="topbar-title">{current?.label || 'NovaHomes'}</span>
+          <span className="topbar-title">{current?.label || 'HeepHomes'}</span>
           <span className="topbar-date">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         </header>
         <main className="page">

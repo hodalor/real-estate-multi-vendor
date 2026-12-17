@@ -69,7 +69,7 @@ export default function HeroCarousel({ carousel, fallback }) {
           link={b.link}
           className={`hero-slide ${i === index ? 'active' : ''}`}
         >
-          <img src={b.image} alt={b.title || 'NovaHomes'} />
+          <img src={b.image} alt={b.title || 'HeepHomes'} />
           {(b.title || b.subtitle || b.ctaLabel) && (
             <div className="hero-slide-copy">
               {b.title && <h2>{b.title}</h2>}

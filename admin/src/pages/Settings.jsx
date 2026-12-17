@@ -306,7 +306,7 @@ function ContentTab({ value, onChange }) {
           <Field label="Small label above the title"><input {...bind(value.hero || {}, (v) => set('hero', v), 'eyebrow')} /></Field>
           <Field label="Title"><input {...bind(value.hero || {}, (v) => set('hero', v), 'title')} /></Field>
         </div>
-        <Field label="Highlighted line" hint="(shown in teal)"><input {...bind(value.hero || {}, (v) => set('hero', v), 'highlight')} /></Field>
+        <Field label="Highlighted line" hint="(shown in gold)"><input {...bind(value.hero || {}, (v) => set('hero', v), 'highlight')} /></Field>
         <Field label="Subtitle"><textarea rows={3} {...bind(value.hero || {}, (v) => set('hero', v), 'subtitle')} /></Field>
       </section>
 
@@ -468,7 +468,7 @@ function BrandingTab({ value, onChange }) {
             folder="branding"
             value={value.logoUrl}
             onChange={(logoUrl) => onChange({ ...value, logoUrl })}
-            hint="A square PNG with a transparent background works best. Leave empty to use the built-in NovaHomes logo."
+            hint="A square PNG with a transparent background works best. Leave empty to use the built-in HeepHomes logo."
           />
         </div>
       </section>
@@ -477,7 +477,7 @@ function BrandingTab({ value, onChange }) {
         <div className="brand-preview">
           <img src={value.logoUrl || '/logo.png'} alt="" />
           <div>
-            <strong>{value.siteName || 'NovaHomes'}</strong>
+            <strong>{value.siteName || 'HeepHomes'}</strong>
             <span>{value.tagline}</span>
           </div>
         </div>

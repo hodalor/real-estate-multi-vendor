@@ -144,13 +144,13 @@ export default function ProductDetail() {
   useEffect(() => {
     if (!product) return;
     const seo = product.seo || {};
-    const title = seo.title || product.name || 'NovaHomes';
+    const title = seo.title || product.name || 'HeepHomes';
     const description =
       seo.description ||
       String(product.description || '')
         .replace(/<[^>]+>/g, '')
         .slice(0, 160) ||
-      'Property listing on NovaHomes';
+      'Property listing on HeepHomes';
     const image = seo.ogImage || product.images?.[0] || '';
     const url = seo.canonicalUrl || window.location.href;
 
@@ -222,7 +222,7 @@ export default function ProductDetail() {
     script.textContent = JSON.stringify(jsonLd);
 
     return () => {
-      document.title = 'NovaHomes — Homes for sale & rent';
+      document.title = 'HeepHomes — Homes for sale & rent';
       const s = document.getElementById('nh-jsonld');
       if (s) s.remove();
     };
@@ -387,7 +387,7 @@ export default function ProductDetail() {
                 className="btn btn-outline"
                 href={whatsappHref(
                   product.vendor?.whatsapp || product.vendor?.phone,
-                  `Hi, I saw ${product.name} on NovaHomes and would like to know more.`
+                  `Hi, I saw ${product.name} on HeepHomes and would like to know more.`
                 )}
                 target="_blank"
                 rel="noreferrer"
@@ -504,7 +504,7 @@ export default function ProductDetail() {
           )}
 
           <div className="assurance">
-            <div><ShieldCheck size={18} /><span><strong>Moderated listings</strong> on NovaHomes</span></div>
+            <div><ShieldCheck size={18} /><span><strong>Moderated listings</strong> on HeepHomes</span></div>
             <div><MessageCircle size={18} /><span><strong>Owner confirms</strong> if they are free that day</span></div>
           </div>
 
